@@ -17,28 +17,29 @@ cd hello
 ```
 
 `-t default` starts from the empty project template, and `-p hello` creates it in a new
-folder named `hello`. The folder must not exist yet, or be empty. The CLI writes six files and
-installs the project's npm packages:
+folder named `hello`. The folder must not exist yet, or be empty: only the folders of your tools,
+`.git`, `.claude`, `.vscode`, `.github` and `.idea`, may already be there. The CLI writes seven files
+and installs the project's npm packages:
 
 ```text
-✓ 6 file(s) written from the 'default' template
+✓ 7 file(s) written from the 'default' template
 
 Installing dependencies...
+...
 ✓ Dependencies installed
 
 Your new Codenotch project is ready at:
 /Users/ada/hello
+
+You can now execute:
+cd '/Users/ada/hello'
+cn project start
 ```
 
 The project is named after its folder: its name is `hello`, and its address on the runtime is
-`/hello`.
-
-> [!IMPORTANT]
-> Name the folder with lowercase letters and digits only, such as `hello` or `expenses`. A
-> dash or an underscore gives the project a name and an address that differ, and the apps of
-> such a project cannot start processes.
-
-<!-- gap D3: remove the callout once @codenotch/react starts processes under the uri -->
+`/hello`. To choose them, give `--name`: the address derives from the name. `--uid` and
+`--lang` give the uid and the languages of the project, and `-y` asks nothing: see
+[Create and run](../cli/project.md#create-and-run).
 
 ## Step 2: Run it
 
@@ -56,9 +57,6 @@ Deploying project "hello" to runtime...
 hello is ready!
 Project "hello" is now running.
 ```
-
-The build warns that the app has no icons: without them, browsers do not propose to install
-it. You can ignore this warning.
 
 Your browser shows the app at `http://127.0.0.1:5005/hello/`. It displays the environment
 the runtime gave it: the runtime's address, the project's name, the app's manifest, the
@@ -85,6 +83,9 @@ export const greet = process({
 ```
 
 - `id` identifies the process in the project.
+- The process lists no `trigger`: it is started by its id, the way your app and the terminal
+  start it below. See [Start a process by its
+  id](../build/processes/triggers.md#start-a-process-by-its-id).
 - `auth` says who may start it: `public` means anyone, even without signing in.
 - `run` receives `ctx`, the toolbox of the run, and the `input` the caller sends. What it
   returns is the output of the run.
@@ -131,15 +132,25 @@ it runs on the runtime. `startProcess` starts a run and waits for its output.
 cn project refresh
 ```
 
-`refresh` compiles the project again and sends the changes to the runtime. Reload the page in
-your browser, type your name and click **Say hello**: the page shows `Hello, Ada!`.
+`refresh` compiles the project again and sends the changes to the runtime. Unlike `cn project
+start`, it does not open the app in your browser: run `start` to deploy and open the app, and
+`refresh` after each change, while the page is already open. Reload the page in your browser,
+type your name and click **Say hello**: the page shows `Hello, Ada!`.
 
 ## Step 6: Run the process from the terminal
 
-You can start any process from the terminal too, with its input as JSON:
+You can start a process by its id from the terminal too, with its input as JSON. In
+PowerShell, the double quotes inside an argument do not always reach `cn`: pipe the JSON to
+the command, and give `-` in its place. See [JSON arguments](../cli/README.md#json-arguments).
 
 ```bash
+# bash, zsh
 cn project run Greet '{"name":"Grace"}'
+```
+
+```powershell
+# PowerShell
+'{"name":"Grace"}' | cn project run Greet -
 ```
 
 ```text
@@ -164,9 +175,32 @@ Every runtime has an administration portal. Open it:
 cn portal
 ```
 
-The local runtime signs you in without a password: on the **Dev Login** page, click **Log as
-Internal** to sign in as the administrator. Open **Monitoring**: each run of `Greet` is
+The local runtime signs you in without a password: on the sign-in page, choose
+**admin@example.com** to sign in as the administrator. Open **Monitoring**: each run of `Greet` is
 there, with its input, its output and each step it took.
+
+## Keep working: the edit loop
+
+`cn project start` deploys once and returns: nothing watches your files. While you change the
+app, keep its development server running in a terminal:
+
+```bash
+npm run dev
+```
+
+It runs `cn react dev` and opens the app at `http://localhost:5173/`. Each time you save a file
+of the app, the page reloads by itself.
+
+The app still calls the processes and tables deployed on the runtime. After you change a
+process, a table, an activity or `manifest.json`, deploy again with `cn project refresh`.
+
+Under the development server, nobody is signed in: only `public` processes and tables answer,
+such as `Greet`. To try the app as a signed-in user, open it from the runtime, at
+`http://127.0.0.1:5005/hello/`, after `cn project refresh`.
+
+To keep the types of `generated/` up to date in your editor, run `cn watch` in another
+terminal. It deploys nothing. See [Work on an app with hot
+reload](../build/apps/README.md#work-on-an-app-with-hot-reload) for the details.
 
 ## What you did
 

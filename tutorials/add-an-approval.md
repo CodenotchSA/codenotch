@@ -11,7 +11,7 @@ and records it.
 ## Why a second process
 
 An approval can take days. The page cannot wait that long for `SubmitExpense` to end: it
-waits 30 seconds at most. So `SubmitExpense` records the expense, announces it with a
+waits 30 seconds by default. So `SubmitExpense` records the expense, announces it with a
 **signal**, and ends at once. `ApproveExpense` starts on that signal and waits for the
 manager, as long as it takes.
 
@@ -63,7 +63,6 @@ import { process, signal } from '@codenotch/process';
 export const approveExpense = process({
     id: 'ApproveExpense',
     description: 'Asks a manager to decide on an expense',
-    auth: { scope: 'system' },
     trigger: signal('expenses.submitted'),
     run: async (ctx, input: { id: string }): Promise<{ status: string }> => {
         const expense = await ctx.tables.Expense.require(input.id);
@@ -74,7 +73,11 @@ export const approveExpense = process({
             assign: { role: 'Manager' },
             dueIn: { days: 2 },
             tags: ['expense'],
-            context: { employee: expense.EmployeeEmail, description: expense.Description, amount: expense.Amount },
+            context: {
+                employee: expense.EmployeeEmail,
+                description: expense.Description,
+                amount: expense.Amount,
+            },
             form: {
                 fields: [
                     {
@@ -98,8 +101,10 @@ export const approveExpense = process({
 
 - `trigger: signal('expenses.submitted')` starts a run for each signal. The run's `input` is
   the payload of the signal.
-- `auth: { scope: 'system' }`: no person starts this process; only its trigger does.
+- The process declares no `auth`, and its only trigger is the signal: no person starts it,
+  and neither the app nor `cn project run` can start it by its id.
 - `ctx.tables.Expense.require(id)` reads the row, and fails the run if it does not exist.
+  `expense.Amount` is the amount as text, with its two decimals, such as `"120.00"`.
 - `ctx.userTask` creates a task assigned to the holders of the `Manager` role, with a form
   and, beside it, the expense as read-only context. `dueIn` sets its deadline: the portal
   shows overdue tasks.
@@ -114,11 +119,12 @@ export const approveExpense = process({
 cn project refresh
 ```
 
-1. In the app, submit an expense, such as `Hotel in Bern` for `120.00`.
+1. In the app, at `http://127.0.0.1:5005/expenses/`, submit an expense, such as `Hotel in
+   Bern` for `120.00`.
 2. Open the portal with `cn portal`, then **Tasks**. The task is under **All tasks**:
    as an administrator, you see every task. It shows the expense beside the form.
 3. Choose **Approve**, write a comment and click **Complete task**.
-4. Reload the app: the expense is `Approved`.
+4. Reload the app, at the same address: the expense is `Approved`.
 
 > [!NOTE]
 > The task is assigned to the `Manager` role. In real use, give that role to your managers

@@ -20,9 +20,10 @@ The CLI copies the sample into a new `playground` folder, generates its derived 
 installs its npm packages, then deploys it to your local runtime. Your browser opens the
 playground's home page at `http://127.0.0.1:5005/playground/`.
 
-The playground keeps its own name, `playground`, and the package versions it ships with. Its
-name on the runtime is always `playground`: two copies on one machine deploy over each
-other.
+The playground keeps its own name, `playground`, and its packages `@codenotch/orm`,
+`@codenotch/process` and `@codenotch/react` take the version of your CLI, so it deploys on the
+runtime of that version. Its name on the runtime is always `playground`: two copies on one
+machine deploy over each other.
 
 ## What it shows
 

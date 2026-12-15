@@ -1,4 +1,4 @@
-import { api, is, process, ProcessError } from '@codenotch/process';
+import { api, call, is, process, ProcessError } from '@codenotch/process';
 import { Books } from '../tables/books.table';
 import { Loans } from '../tables/loans.table';
 
@@ -13,7 +13,7 @@ export const returnBook = process({
     id: 'ReturnBook',
     description: 'Puts a borrowed book back on the shelf. The borrower returns it, or a librarian for them.',
     auth: { scope: 'internal' },
-    trigger: api.post('/loans/{loanId}/return'),
+    trigger: [api.post('/loans/{loanId}/return'), call()],
     run: async (ctx, input: ReturnBookInput): Promise<BookReturned> => {
         const loanId = input?.loanId ?? '';
         const loan = is.uuid(loanId) ? await ctx.table(Loans).read(loanId) : null;

@@ -108,9 +108,10 @@ the process threw.
 cn project refresh
 ```
 
-Reload the page in your browser. The list shows the expense you submitted from the terminal
-in [Step 3](write-a-process.md). Submit a new one, such as `Hotel in Bern` for `120.00`: it
-appears at the top of the list, with the status `Submitted`.
+Reload the app at `http://127.0.0.1:5005/expenses/`, on the runtime: under `npm run dev`,
+nobody is signed in and the list stays empty. The list shows the expense you submitted from
+the terminal in [Step 3](write-a-process.md). Submit a new one, such as `Hotel in Bern` for
+`120.00`: it appears at the top of the list, with the status `Submitted`.
 
 Now submit an amount of `-3`. The page shows the error of the run:
 
@@ -120,8 +121,6 @@ The amount must be a positive number.
 
 Its `errorCode` is `expense.invalidAmount`: test the code, not the message, to react to one
 error in particular.
-
-<!-- gap G40: output read from the code of main, to confirm by a run -->
 
 ## What you did
 

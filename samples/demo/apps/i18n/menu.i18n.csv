@@ -1,0 +1,7 @@
+key,en,fr,de
+greeting,"Good morning, {0}!","Bonjour, {0} !","Guten Morgen, {0}!"
+title,Menu of the day,Menu du jour,Tageskarte
+espresso,Espresso,Expresso,Espresso
+tea,Green tea,Thé vert,Grüner Tee
+cake,Carrot cake,Gâteau aux carottes,Karottenkuchen
+left,{0} left,Encore {0},Noch {0}

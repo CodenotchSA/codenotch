@@ -1,0 +1,78 @@
+/* source("..") has Tailwind read the whole project, whatever folder the build runs from */
+@import "tailwindcss" source("..");
+
+/* The colors have a light and a dark value, so no page ever writes a dark: variant */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-code-comment: var(--code-comment);
+  --color-code-string: var(--code-string);
+  --color-code-keyword: var(--code-keyword);
+  --color-code-number: var(--code-number);
+}
+
+:root {
+  color-scheme: light;
+  --ground: #f4f6f8;
+  --surface: #ffffff;
+  --sunk: #eef2f5;
+  --line: #e2e7ec;
+  --ink: #0f1e28;
+  --muted: #5f6f7d;
+  --accent: #115577;
+  --accent-strong: #0e4661;
+  --accent-soft: #e8f1f6;
+  --on-accent: #ffffff;
+  --good: #23844a;
+  --bad: #b42318;
+  --bad-soft: #feecea;
+  --warn: #a15c07;
+  --warn-soft: #fdf3e2;
+  --code-comment: #5f7a6a;
+  --code-string: #93500b;
+  --code-keyword: #115577;
+  --code-number: #7a3e9d;
+}
+
+/* The React library puts this class on <html>, from the theme of the system */
+.dark {
+  color-scheme: dark;
+  --ground: #08141b;
+  --surface: #0f1e28;
+  --sunk: #16262f;
+  --line: #22323d;
+  --ink: #eef2f5;
+  --muted: #94a3b0;
+  --accent: #74adc9;
+  --accent-strong: #a9cddf;
+  --accent-soft: #123142;
+  --on-accent: #08141b;
+  --good: #74c294;
+  --bad: #f59389;
+  --bad-soft: #3a1713;
+  --warn: #f0b860;
+  --warn-soft: #33250e;
+  --code-comment: #7f9c8c;
+  --code-string: #efb85c;
+  --code-keyword: #74adc9;
+  --code-number: #c9a2e0;
+}
+
+/* A bar that empties while time runs */
+@keyframes drain {
+  from { width: 100%; }
+  to { width: 0; }
+}

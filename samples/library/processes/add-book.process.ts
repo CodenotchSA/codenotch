@@ -1,4 +1,4 @@
-import { api, process, ProcessError } from '@codenotch/process';
+import { api, call, process, ProcessError } from '@codenotch/process';
 import { isbn13 } from '../lib/isbn';
 import { Books } from '../tables/books.table';
 
@@ -22,7 +22,8 @@ export const addBook = process({
     id: 'AddBook',
     description: 'Puts a new book on the shelf.',
     auth: { scope: 'internal', roles: ['Admin'] },
-    trigger: api.post('/books'),
+    // call() beside the route: the shelf app starts the process by its handle (cn.startProcess)
+    trigger: [api.post('/books'), call()],
     run: async (ctx, input: AddBookInput): Promise<BookAdded> => {
         const hasIsbn = typeof input?.isbn === 'string' && input.isbn.trim() !== '';
         const isbn = hasIsbn ? isbn13(input.isbn!) : null;

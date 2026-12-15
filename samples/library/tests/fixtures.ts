@@ -1,6 +1,6 @@
 // The people and the books the tests share. The database is not reset between tests: each test
 // seeds what it reads, with stockShelf or on its own.
-import type { TestEnv } from '@codenotch/process/testing';
+import type { TestEnv } from '@codenotch/sdk/testing';
 import type { ILoan } from '../tables/loans.table';
 
 export const ADA = { id: 'a0000000-0000-4000-8000-00000000000a', name: 'Ada Lovelace', email: 'ada@example.com', group: 'internal' as const, roles: [] };

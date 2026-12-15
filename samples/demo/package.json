@@ -1,0 +1,32 @@
+{
+    "name": "demo",
+    "private": true,
+    "version": "0.1.0",
+    "description": "Codenotch Demo, a Codenotch sample: the features of the platform, a process and a page of its app for each.",
+    "scripts": {
+        "check": "tsc -p tsconfig.json --noEmit",
+        "test": "vitest run",
+        "test:playwright": "playwright test"
+    },
+    "devDependencies": {
+        "@codenotch/process": "1.2.4",
+        "@codenotch/sdk": "1.2.4",
+        "@playwright/test": "^1.63.0",
+        "@tailwindcss/vite": "^4.1.0",
+        "@types/node": "^20.19.34",
+        "@types/react": "^19.2.18",
+        "@types/react-dom": "^19.2.4",
+        "@vitejs/plugin-react": "^6.0.5",
+        "tailwindcss": "^4.1.0",
+        "typescript": "^5.9.2",
+        "vite": "^8.0.0",
+        "vitest": "~4.0.18"
+    },
+    "dependencies": {
+        "@codenotch/orm": "1.2.4",
+        "@codenotch/react": "1.2.4",
+        "react": "^19.2.8",
+        "react-dom": "^19.2.8",
+        "uqr": "^0.1.3"
+    }
+}

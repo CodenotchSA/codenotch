@@ -13,7 +13,6 @@ const STARTER_BOOKS = [
 export const seedLibrary = process({
     id: 'SeedLibrary',
     description: 'Puts the starter books on the shelf, on the first install.',
-    auth: { scope: 'system' },
     trigger: install({ once: true }),
     run: async (ctx): Promise<{ books: number }> => {
         // One transaction for the whole shelf. Available is left out: a new row takes its default,

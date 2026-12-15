@@ -31,11 +31,13 @@ sequenceDiagram
   to decide, then tells the employee.
 - A **user task**: the manager's decision form, in the portal.
 - An **email** and a **PDF receipt**, rendered from templates.
-- **Tests** that check the whole flow in less than a second.
+- **Tests** that check the whole flow in a second or two.
 
 ## Before you begin
 
-- Follow the [Quickstart](../get-started/quickstart.md): it installs the tools you need.
+- [Install the tools](../get-started/install.md): the `cn` command and the local runtime, with
+  your developer license. The [Quickstart](../get-started/quickstart.md) is a shorter first
+  look, if you want one.
 - Have Google Chrome or Microsoft Edge on your machine: the local runtime prints PDFs with
   it.
 - Plan about an hour.
@@ -51,7 +53,10 @@ sequenceDiagram
 7. [Test your processes](test-the-processes.md)
 8. [Deploy to a server](deploy.md)
 
-Each step ends with something you can see working. At the end, your project has these files:
+Each step ends with something you can see working. At the end, your project has these files,
+the ones you write. The tree leaves out the other files of the template (`package.json`,
+`tsconfig.json`, `.gitignore`, `assets/logo.svg`) and the files the CLI generates
+(`generated/`, `tests/test-report.json`):
 
 ```text
 expenses/

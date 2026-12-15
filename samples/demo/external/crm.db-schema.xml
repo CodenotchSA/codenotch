@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DatabaseSchema Version="1.0">
+  <Tables>
+    <Table Name="Invoices">
+      <Id Name="Id" />
+      <Decimal Name="Balance" IsNullable="true" />
+    </Table>
+  </Tables>
+</DatabaseSchema>

@@ -6,7 +6,7 @@ the files the CLI generates for you.
 
 ## The files of a new project
 
-`cn project new -t default` creates six files:
+`cn project new -t default` creates seven files:
 
 ```text
 hello/
@@ -14,9 +14,11 @@ hello/
 ├── package.json             its npm packages and scripts
 ├── tsconfig.json            the TypeScript settings
 ├── .gitignore               what git leaves out: generated and build files
-└── apps/
-    ├── index.tsx            a React app
-    └── index.manifest.json  the app's manifest: its name, its title, who may open it
+├── apps/
+│   ├── index.tsx            a React app
+│   └── index.manifest.json  the app's manifest: its name, its title, its icon, who may open it
+└── assets/
+    └── logo.svg             the app's icon, the Codenotch mark until you replace it
 ```
 
 The `package.json` scripts call `cn` for you: `npm start` runs `cn project start`,
@@ -29,16 +31,14 @@ The `package.json` scripts call `cn` for you: `npm start` runs `cn project start
 ```json
 {
     "title": "hello",
-    "description": "Greets whoever opens it.",
     "name": "hello",
+    "languages": [
+        "en"
+    ],
     "uid": "com.codenotch.hello",
     "uri": "hello",
+    "roles": [],
     "version": "0.0.0",
-    "languages": ["en", "de", "fr"],
-    "roles": [
-        { "name": "Dev", "description": "Role used for developers." },
-        { "name": "Admin", "description": "Role used for administrators." }
-    ],
     "parameters": [],
     "index": "index"
 }
@@ -47,14 +47,15 @@ The `package.json` scripts call `cn` for you: `npm start` runs `cn project start
 | Key | What it is |
 | --- | --- |
 | `title` | The name people read, in the portal |
-| `description` | What the project does, in a sentence or two: shown under the title in the portal and when the project is picked from a package store. Optional |
-| `name` | The name of the project on the runtime: lowercase letters, digits and `_`, starting with a letter |
-| `uid` | The identity of the project, wherever it is installed: three segments separated by dots. Replace `com.codenotch` with your own, such as `com.example.hello` |
+| `description` | What the project does, in a sentence or two: shown under the title in the portal and when the project is picked from a package store. Optional: a new project has none, add it yourself |
+| `name` | The name of the project on the runtime: lowercase letters, digits and `_`, starting with a letter. The folder's name gives it, or `cn project new --name` |
+| `uid` | The identity of the project, wherever it is installed: three segments separated by dots. Replace `com.codenotch` with your own, such as `com.example.hello`, or give it to `cn project new --uid` |
 | `uri` | The first segment of the project's addresses: `/hello/…`. Lowercase letters, digits and `-` |
 | `version` | The version of the project. `cn project bump` raises it |
-| `languages` | The languages of the project's apps and translations |
-| `roles` | The roles your apps and processes can require, such as `Manager` |
+| `languages` | The languages of the project's apps and translations: `en`, or those of `cn project new --lang` |
+| `roles` | The roles your apps and processes can require, such as `Manager`. Every project also has `Dev` and `Admin`, added when it compiles: you do not declare them. They are roles on the project, not the portal roles **Admin**, **Dev** and **Manager**, which act on the runtime and give nothing on a project: see [Users, roles and invitations](../portal/users.md) |
 | `parameters` | The values each deployment provides: see [Parameters](../build/integrations/parameters.md) |
+| `permissions` | What the project needs from the tenant beyond its own data, such as reading its users. An administrator accepts them when the project is installed. Optional: a new project has none. See [Manage users from a process](../build/processes/users.md) |
 | `index` | The app the runtime serves at the root of the project, `/hello/` |
 
 You never list your processes, tables, document stores, apps or templates in the manifest:
@@ -76,9 +77,14 @@ them wherever they are, by their content and their file name:
 | `apps/` | [React apps](../build/apps/README.md), each next to its manifest | `<app>.tsx` and `<app>.manifest.json` |
 | `templates/` | [Email and PDF templates](../build/renderings.md). They must be in this folder | `*.email.tsx`, `*.pdf.tsx` |
 | `documents/` | [Document store](../build/data/document-stores.md) declarations | `*.document.ts` |
-| `tests/` | [Tests](../build/testing.md) of your processes | `*.test.ts` |
+| `tests/` | [Tests](../build/testing.md) of your processes, which `cn project test` runs with vitest | `*.test.ts` |
 | `assets/` | Images your app manifests use: logos and icons | |
 | any folder | [Translations](../build/apps/translations.md): one row per text, one column per language | `*.i18n.csv` |
+
+The CLI does not look into a hidden folder (`.ref/`, `.claude/`), a folder your `.gitignore`
+ignores or your `tsconfig.json` excludes, nor into a subfolder that holds its own
+`manifest.json`: that one is another project, compiled on its own. Two projects of one
+repository can sit one inside the other.
 
 ## The files the CLI generates
 
@@ -118,9 +124,10 @@ reorder its entries. See [Change a table safely](../build/data/schema-changes.md
 
 ## The build folder
 
-The CLI builds in the `.codenotch/` folder: the compiled project, the package
+The CLI builds in the `.codenotch/` folder of the project: the compiled project, the package
 `.codenotch/build.zip` that `cn project package` produces, and a copy used by the tests. It
-is in `.gitignore` too.
+is in `.gitignore` too. This folder is not `~/.codenotch`, the folder in your home where [the
+runtime lives](install.md#where-the-runtime-lives).
 
 ## Next steps
 

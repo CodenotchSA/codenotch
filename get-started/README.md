@@ -7,6 +7,9 @@ minutes. You install the tools, create a project, run it on your machine, and ch
 
 - A computer with macOS on Apple silicon, Linux (x64) or Windows (x64).
 - Node.js 22.13 or later, with npm.
+- A developer license: every runtime needs one, the one on your machine too. During the closed
+  beta, the Codenotch team sends it to you. See [Install your
+  license](install.md#install-your-license).
 - Basic knowledge of TypeScript and React.
 
 ## The steps

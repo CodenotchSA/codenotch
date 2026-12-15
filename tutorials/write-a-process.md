@@ -41,6 +41,8 @@ export const submitExpense = process({
 
 Line by line:
 
+- The process lists no `trigger`: it is started by its id, by `cn project run` below and by
+  your app in [Step 4](build-the-page.md).
 - `auth: { scope: 'internal' }` lets only your organisation's users start the process. The
   runtime checks it before your code runs.
 - `ctx.user` is the person who started the run: their id and their email go into the row.
@@ -56,11 +58,19 @@ Line by line:
 ## Run it
 
 Deploy the process, then start it from the terminal. `cn project run` starts it as you, the
-administrator of your local runtime:
+administrator of your local runtime. In PowerShell, pipe the JSON to the command, as in the
+[quickstart](../get-started/quickstart.md#step-6-run-the-process-from-the-terminal):
 
 ```bash
+# bash, zsh
 cn project refresh
 cn project run SubmitExpense '{"description":"Train to Geneva","amount":"42.50"}'
+```
+
+```powershell
+# PowerShell
+cn project refresh
+'{"description":"Train to Geneva","amount":"42.50"}' | cn project run SubmitExpense -
 ```
 
 ```text
@@ -82,7 +92,13 @@ The row is there, with the status `Submitted`, your email `admin@example.com` an
 Now try an amount the process refuses:
 
 ```bash
+# bash, zsh
 cn project run SubmitExpense '{"description":"Lunch","amount":"-5"}'
+```
+
+```powershell
+# PowerShell
+'{"description":"Lunch","amount":"-5"}' | cn project run SubmitExpense -
 ```
 
 ```text
@@ -90,8 +106,6 @@ cn project run SubmitExpense '{"description":"Lunch","amount":"-5"}'
 'SubmitExpense' ended in ERROR
   - [expense.invalidAmount] The amount must be a positive number.
 ```
-
-<!-- gap G40: output read from the code of main, to confirm by a run -->
 
 The run ended in error and wrote nothing.
 

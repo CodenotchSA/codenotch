@@ -1,4 +1,4 @@
-import { api, is, process, ProcessError, type CallerIdentity } from '@codenotch/process';
+import { api, call, is, process, ProcessError, type CallerIdentity } from '@codenotch/process';
 import { Books } from '../tables/books.table';
 import { Loans } from '../tables/loans.table';
 
@@ -17,7 +17,7 @@ export const borrowBook = process({
     id: 'BorrowBook',
     description: 'Lends a book of the shelf to the caller, due back loanDays days later.',
     auth: { scope: 'internal' },
-    trigger: api.post('/books/{bookId}/borrow'),
+    trigger: [api.post('/books/{bookId}/borrow'), call()],
     run: async (ctx, input: BorrowBookInput): Promise<BookBorrowed> => {
         const bookId = input?.bookId ?? '';
         const book = is.uuid(bookId) ? await ctx.table(Books).read(bookId) : null;
@@ -39,7 +39,7 @@ export const borrowBook = process({
         const { affected } = await ctx.data.query(Books)
             .filter(shelf => shelf.Id.Equal(bookId).and(shelf.Available.Equal(true)))
             .update({ Available: false }, { maxAffected: 1 })
-            .run();
+            .run({ undoOnFailure: true });
         if (affected !== 1)
             throw new ProcessError('book.onLoan', { status: 409, message: `'${book.Title}' is already on loan` });
 
@@ -51,7 +51,7 @@ export const borrowBook = process({
             title: book.Title,
             dueOn: now.plus({ days: Number.isInteger(days) && days > 0 ? days : DEFAULT_LOAN_DAYS }).toISOString().slice(0, 10),
         };
-        // Should this write fail, the run fails and the update above is rolled back: the book is not lost
+        // Should this write fail, the run fails and the update above, run with undoOnFailure, is rolled back: the book is not lost
         await ctx.data.write(Loans).insert({
             Id: loan.loanId,
             BookId: bookId,

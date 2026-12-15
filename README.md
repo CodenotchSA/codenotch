@@ -65,6 +65,7 @@ takes you from your first project to running Codenotch in production.
   - [Call an HTTP API](build/processes/http-calls.md)
   - [Run Node.js code in activities](build/processes/activities.md)
   - [Handle errors and compensate](build/processes/errors.md)
+  - [Manage users from a process](build/processes/users.md)
   - [Ephemeral processes](build/processes/ephemeral-processes.md)
   - [Deploy new code to running processes](build/processes/versioning.md)
   - [The standard library](build/processes/standard-library.md)
@@ -74,10 +75,12 @@ takes you from your first project to running Codenotch in production.
   - [Read and write records](build/data/read-and-write.md)
   - [Write in transactions and in bulk](build/data/transactions-and-bulk-writes.md)
   - [Query your data](build/data/queries.md)
+  - [Search text by words and by meaning](build/data/text-search.md)
   - [Document stores](build/data/document-stores.md)
   - [Control who can read your data](build/data/access-policies.md)
   - [Change a table safely](build/data/schema-changes.md)
   - [React to data changes](build/data/change-signals.md)
+  - [Export and import data](build/data/export-and-import.md)
 - Apps
   - [Web apps in a project](build/apps/README.md)
   - [Build a React app](build/apps/react.md)
@@ -96,6 +99,9 @@ takes you from your first project to running Codenotch in production.
   - [Parameters](build/integrations/parameters.md)
   - [Connectors](build/integrations/README.md)
   - [Use an LLM](build/integrations/llm.md)
+  - [Call an HTTP API through a connector](build/integrations/http-apis.md)
+  - [Read and write files in a Git repository](build/integrations/git-repositories.md)
+  - [Ask a decision model](build/integrations/decision-models.md)
   - [Sign with a private key](build/integrations/signing-keys.md)
   - [Query an external database](build/integrations/external-databases.md)
 - Payments and monetization
@@ -107,7 +113,6 @@ takes you from your first project to running Codenotch in production.
 - More building blocks
   - [Render emails and PDFs](build/renderings.md)
   - [Ask a person: user tasks](build/user-tasks.md)
-  - [Create tenants for your customers](build/managed-tenants.md)
 - Test and ship
   - [Test your processes](build/testing.md)
   - [Deploy your project](build/deploy.md)
@@ -142,7 +147,6 @@ takes you from your first project to running Codenotch in production.
 - [Logs, metrics and traces](operate/telemetry.md)
 - [Memory and activity workers](operate/memory.md)
 - [Serve project packages from a package store](operate/package-stores.md)
-- [Prepare a cluster for managed tenants](operate/managed-tenants.md)
 - [Start, stop and update](operate/maintenance.md)
 
 ### CLI

@@ -51,14 +51,15 @@ The template's app is open to anyone. Expenses are for your staff only. Open
 
 ```json
 {
-    "app": { "name": "index" },
+    "app": { "name": "index", "logoURL": "assets/logo.svg" },
     "html": { "title": "Expenses" },
     "auth": { "scope": "internal" }
 }
 ```
 
 `"scope": "internal"` lets only your organisation's users open the app: a visitor who is not
-signed in is sent to the sign-in page first. See [Control who opens an
+signed in is sent to the sign-in page first. `logoURL` keeps the template's icon,
+`assets/logo.svg`, in the browser's tab. See [Control who opens an
 app](../build/apps/access-and-sign-in.md).
 
 ## Run the project
@@ -73,10 +74,15 @@ asks you to sign in first. The local runtime signs you in without a password: on
 page, choose **admin@example.com**. You are now an internal user and the administrator of the
 runtime, and the app shows the environment it received.
 
+Throughout this tutorial, open the app at this address, on the runtime, and not with `npm run
+dev`. The development server of the Quickstart signs nobody in, and this app needs a signed-in
+user: there, the page you build lists no expense, and submitting one answers `401` with
+`Authentication required`.
+
 > [!TIP]
 > Keep `cn watch` running in a second terminal while you follow this tutorial. It keeps the
 > generated types up to date, so your editor knows your tables as soon as you declare them.
-> The VS Code extension does it for you.
+> It deploys nothing: `cn project refresh` does. The VS Code extension does it for you.
 
 ## What you did
 

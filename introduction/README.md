@@ -44,8 +44,8 @@ When you deploy a project, the runtime gives it:
 1. You install the `cn` command-line tool, and the VS Code extension if you use VS Code.
 2. `cn` creates a project and runs it on a runtime on your own machine. You change your
    code, deploy it again in a few seconds and see the result.
-3. You test your processes with a test runner that controls time, so a three-day wait takes
-   no time at all.
+3. You test your processes on your machine with vitest, against a runtime in test mode. A test
+   moves the clock forward, so a three-day wait takes no time at all.
 4. You deploy the project to the runtime your operators run in production.
 
 Coding agents such as Claude Code can work with you: a runtime has an MCP endpoint through

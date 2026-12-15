@@ -9,6 +9,10 @@ managers.
 - [Step 7: Test your processes](test-the-processes.md).
 - A Codenotch runtime run by your organisation, with an administrator account. To install
   one, see [Operate](../operate/README.md).
+- That runtime must be of the same version as the `@codenotch/process` package of your
+  project's `package.json`, as your local runtime is: a project built for another version may
+  call what the runtime does not have. See [The version
+  check](../build/deploy.md#the-version-check).
 
 ## Package the project
 
@@ -28,9 +32,7 @@ installs on any runtime.
 ## Install it on the server
 
 `cn` deploys to your local runtime only. To install the package on your organisation's
-runtime, use its portal or its API.
-
-<!-- gap D6: replace this section if the CLI gains a remote target -->
+runtime, use its portal, its API, or a package store it reads.
 
 ### From the portal
 
@@ -42,7 +44,9 @@ runtime, use its portal or its API.
 ### From a script
 
 The platform API installs a package too, which is what a CI pipeline uses. Create an API
-token on the portal's **API tokens** page, with the `tenant:projects:write` scope, then:
+token on the portal's **API tokens** page: it must act as an administrator of the runtime,
+with the scope `tenant:projects:read,write`, which covers the projects of the runtime's
+[tenant](../appendix/glossary.md#tenant). Then:
 
 ```bash
 curl -X POST "https://<your-runtime>/project/upload" \
@@ -55,6 +59,20 @@ curl -X POST "https://<your-runtime>/project/upload" \
 The runtime answers `202 Accepted` and installs the project. Follow the installation on the
 portal's **Projects** page. See [Automate with CI](../build/ci.md).
 
+### From a package store
+
+When your organisation's runtime reads a package store, such as an S3 bucket, publish the
+project there instead, then install it from the **Package store** tab of the portal's install
+page:
+
+```bash
+cn project publish --to s3://<bucket>/<prefix>
+```
+
+`<bucket>` is the bucket of the store and `<prefix>` the folder the runtime reads in it. The
+credentials of the bucket come from your environment, never from the command: see [Publish to
+a package store](../build/deploy.md#publish-to-a-package-store).
+
 ## Set it up for your team
 
 The project runs, but three things belong to the server, not to the package:
@@ -63,7 +81,8 @@ The project runs, but three things belong to the server, not to the package:
    service (SMTP or SendGrid). Then, on the project's page, bind the `mailer` parameter to
    it.
 2. **The managers.** On the **Users** page, give the `Manager` role on the `expenses` project
-   to the people who approve expenses. They find the tasks in their **Queue**.
+   to the people who approve expenses: the role your manifest declares, not the portal role of
+   the same name. They find the tasks in their **Queue**.
 3. **The employees.** Every internal user of the runtime can open the app at
    `https://<your-runtime>/expenses/`. To bring someone new, create the user on the **Users**
    page and send them an invitation with the app as its redirect: once their account is ready,

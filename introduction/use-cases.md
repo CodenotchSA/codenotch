@@ -17,7 +17,9 @@ approved, the employee receives an email with a PDF.
 | A reminder or an escalation | [Durable timers](../build/processes/waits-and-signals.md) that can wait for days |
 | An email with a document | [Email and PDF templates](../build/renderings.md) and an email connector |
 
-The [tutorial](../tutorials/README.md) builds such an application from start to finish.
+The [tutorial](../tutorials/README.md) builds the core of such an application: the form, the
+approval and the email with its PDF. [Escalate a late
+task](../build/user-tasks.md#escalate-a-late-task) adds the escalation.
 
 ## Customer apps with payments
 

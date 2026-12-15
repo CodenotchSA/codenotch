@@ -43,13 +43,17 @@ export type IExpense = InferEntity<typeof Expense>;
 - `Id` is the primary key, a UUID. Every table has one.
 - `EmployeeId` and `EmployeeEmail` record who submitted the expense.
 - `Amount` is a decimal with 10 digits, 2 of them after the point. Decimals travel as text,
-  such as `"42.50"`, so amounts never lose a cent to floating-point arithmetic.
-- `Status` takes one of three values.
+  with their two decimals, such as `"42.50"`, so amounts never lose a cent to floating-point
+  arithmetic: in your app, in queries, and when a process reads a row.
+- `Status` takes one of three values. TypeScript knows them: a write of any other value does
+  not compile.
 - `Comment` is the manager's comment. It is `nullable`: the only column that may stay empty.
   Every other column is required.
 
-The runtime adds three columns of its own to every table: `Id`, `CreatedAt` and `UpdatedAt`.
-It fills `CreatedAt` and `UpdatedAt` for you.
+A table can also declare `CreatedAt` and `UpdatedAt` columns, with `p.createdAt()` and
+`p.updatedAt()`, and the runtime fills them for you. This one does not need them:
+`SubmittedAt` records when the expense was submitted. See [Declare a
+table](../build/data/tables.md).
 
 ### Who can read it
 
@@ -85,8 +89,6 @@ cn project schema Expense
 ```text
 column         type       nullable  unique  relation
 Id             Id
-CreatedAt      CreatedAt
-UpdatedAt      UpdatedAt
 EmployeeId     String
 EmployeeEmail  Email
 Description    String

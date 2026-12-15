@@ -4,7 +4,6 @@ import { Loans } from '../tables/loans.table';
 export const flagOverdueLoans = process({
     id: 'FlagOverdueLoans',
     description: 'Every morning, flags the loans whose book is still out after its due date.',
-    auth: { scope: 'system' },
     trigger: timer('0 7 * * *', { timeZone: 'Europe/Zurich' }),
     run: async (ctx): Promise<{ today: string; flagged: number }> => {
         // A loan due on a day may be kept until its end: it is overdue from the next one. At 07:00

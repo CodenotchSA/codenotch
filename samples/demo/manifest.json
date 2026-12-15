@@ -1,0 +1,154 @@
+{
+  "title": "Codenotch Demo",
+  "name": "demo",
+  "uid": "cn.codenotch.demo",
+  "uri": "demo",
+  "version": "0.1.0",
+  "languages": [
+    "en",
+    "fr",
+    "de"
+  ],
+  "roles": [
+    {
+      "name": "Dev",
+      "description": "Role used for developers."
+    },
+    {
+      "name": "Admin",
+      "description": "Role used for administrators."
+    }
+  ],
+  "parameters": [
+    {
+      "name": "welcomeMessage",
+      "type": "string",
+      "required": false,
+      "default": "Hello from Codenotch",
+      "clientVisible": true,
+      "description": "What the Hello process answers. The app reads it too."
+    },
+    {
+      "name": "maxResults",
+      "type": "number",
+      "required": false,
+      "default": 25,
+      "description": "A number, read by the HourlyDigest process."
+    },
+    {
+      "name": "verboseLogging",
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "description": "A boolean, here for its type: no process reads it."
+    },
+    {
+      "name": "carrierKey",
+      "type": "string",
+      "required": false,
+      "default": "not-a-secret",
+      "description": "The key that signs the calls of the ParcelWebhook process. A real project declares it as a secret, which takes no default."
+    },
+    {
+      "name": "partnerApiKey",
+      "type": "secret",
+      "required": false,
+      "description": "A secret: written here, never shown again, and without a default."
+    },
+    {
+      "name": "crm",
+      "type": "connector",
+      "kind": "database",
+      "required": false,
+      "description": "An external database, optional: the CrmInvoices process reads it once it is bound."
+    },
+    {
+      "name": "payments",
+      "type": "connector",
+      "kind": "payment",
+      "required": false,
+      "description": "For the Payments page. Mock payment needs no account, on a development host."
+    },
+    {
+      "name": "recipes",
+      "type": "connector",
+      "kind": "git",
+      "required": false,
+      "description": "For the Git repositories page. An empty repository on the host is enough."
+    },
+    {
+      "name": "bucket",
+      "type": "connector",
+      "kind": "objectStorage",
+      "required": false,
+      "description": "For the Object storage page. Local folder needs no account, on a development host."
+    },
+    {
+      "name": "mail",
+      "type": "connector",
+      "kind": "email",
+      "required": false,
+      "description": "For the Emails page. Any SMTP server does, as one that only catches the emails."
+    },
+    {
+      "name": "rates",
+      "type": "connector",
+      "kind": "http",
+      "required": false,
+      "description": "For the HTTP APIs page. An API that gives the rates of the currencies."
+    },
+    {
+      "name": "reader",
+      "type": "connector",
+      "kind": "llm",
+      "required": false,
+      "description": "For the Language models page. A model of a provider, or one of your own."
+    },
+    {
+      "name": "reviews",
+      "type": "connector",
+      "kind": "decision",
+      "required": false,
+      "description": "For the Decision models page. It needs an account of TypeSafe."
+    },
+    {
+      "name": "supplier",
+      "type": "connector",
+      "kind": "fileTransfer",
+      "required": false,
+      "description": "For the File transfer page. Any SFTP server does."
+    },
+    {
+      "name": "texts",
+      "type": "connector",
+      "kind": "sms",
+      "required": false,
+      "description": "For the Text messages page. It needs an account of Twilio."
+    },
+    {
+      "name": "team",
+      "type": "connector",
+      "kind": "chat",
+      "required": false,
+      "description": "For the Chat page. A bot of Slack, Microsoft Teams or Telegram."
+    },
+    {
+      "name": "passKey",
+      "type": "connector",
+      "kind": "signingKey",
+      "required": false,
+      "description": "For the Signing keys page. A private key you make with one command."
+    }
+  ],
+  "permissions": [
+    {
+      "name": "users.read",
+      "optional": true,
+      "description": "The Users page of the app lists the people of your organization."
+    }
+  ],
+  "mcp": {
+    "instructions": "A small coffee shop, here to try the tools of a project. Prices are in Swiss francs. Nothing is sold: an order is only a row."
+  },
+  "index": "features"
+}

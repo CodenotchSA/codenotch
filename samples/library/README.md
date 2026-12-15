@@ -13,14 +13,14 @@ It is deliberately ordinary: each piece shows one thing a Codenotch project does
 | --- | --- | --- |
 | `tables/books.table.ts`, `tables/loans.table.ts` | the shelf and the loans, a `hasMany`/`belongsTo` pair | `defineEntity`, a managed `CreatedAt`, defaults, nullable columns, access policies by role |
 | `processes/seed-library.process.ts` | `SeedLibrary`: five starter books on the first install | `install({ once: true })`, `ctx.data.exec` of upserts in one transaction |
-| `processes/add-book.process.ts` | `AddBook`, `POST /books`: a librarian adds a book, ISBN-13 checked | `auth` with a role, `ProcessError` with a status, `ctx.data.write(…).insert` |
+| `processes/add-book.process.ts` | `AddBook`, `POST /books`: a librarian adds a book, ISBN-13 checked | `auth` with a role, `call()` beside the route so the app starts the process by its handle, `ProcessError` with a status, `ctx.data.write(…).insert` |
 | `processes/find-books.process.ts` | `FindBooks`, `GET /books?q=…`, and the MCP tool `find_books` | an ephemeral process, a trigger array with `mcp.tool`, a typed query with `Like`, `orderBy`, `limit` |
 | `processes/borrow-book.process.ts` | `BorrowBook`, `POST /books/{bookId}/borrow`: due back `loanDays` later | a path parameter, `ctx.user`, `ctx.params`, a guarded mass `update` read through `affected`, compensation of a failed run |
 | `processes/return-book.process.ts` | `ReturnBook`, `POST /loans/{loanId}/return`: by the borrower or a librarian | two updates in one `ctx.data.exec` transaction |
 | `processes/flag-overdue-loans.process.ts` | `FlagOverdueLoans`: every day at 07:00, Zurich time | a cron `timer` with a time zone, a mass `update` with `maxAffected: '*'` |
 | `lib/isbn.ts` | `isbn13`, the ISBN-13 check of `AddBook` | a plain module a process imports: the compilation inlines it into the bundle |
 | `apps/shelf.tsx` | the `shelf` app (internal): my loans, the shelf with a search, the add form for librarians | `@codenotch/react`: `cn.tables` with both lambda styles, `cn.startProcess` on imported processes, `cn.getLoggedUser()` |
-| `tests/` | one file per process | `env.start` with users and parameters, seeds, a pinned clock and `env.advance`, failures and refusals |
+| `tests/` | one file per process, run by vitest | `env.start` with users and parameters, seeds, a pinned clock (`env.pinClock`) and `env.advance`, failures and refusals |
 | `lib/isbn.spec.ts` | the unit tests of `isbn13` | Jest with ts-jest on Node, without the runtime: the `*.spec.ts` files `jest.config.mjs` matches |
 | `playwright/` | the end-to-end tests of the app: the shelf, its search, a loan and its return | Playwright in a browser on the deployed project, signed in through the dev login of the runtime |
 
@@ -39,7 +39,8 @@ cn project start
 ```
 
 `npm run test:unit` runs the unit tests of `lib/isbn.ts` with Jest, on Node alone. `cn project test`
-runs the process tests on the runtime installed under `~/.codenotch`, or under `CODENOTCH_PATH`.
+runs the process tests with vitest (`vitest.config.mts`) on Node, against the runtime installed
+under `~/.codenotch`, or under `CODENOTCH_PATH`, started in test mode with the project deployed.
 `cn project start` deploys the project to the running runtime and opens the app at
 `/library/shelf/`; sign in with a user holding the project's `Admin` role to see the add form.
 

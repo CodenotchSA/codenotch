@@ -63,7 +63,8 @@ its plain text. Keep that function free of side effects: data in, message out.
 
 ## Write the PDF template
 
-A PDF template returns HTML, which the runtime prints with Chromium, with your print CSS.
+A PDF template returns HTML, which your local runtime prints with your print CSS, through the
+Chrome, Edge or Chromium installed on your machine.
 Create `templates/receipt.pdf.tsx`:
 
 ```tsx
@@ -112,11 +113,19 @@ export default template.pdf({ format: 'A4', margins: '20mm' }, (data: ReceiptDat
 You can render a template on your machine, without deploying anything:
 
 ```bash
-cn project preview decision.email '{"description":"Train to Geneva","amount":"42.50","approved":true,"comment":"Thanks!"}' -o preview.html
+# bash, zsh
+cn project preview decision.email '{"description":"Train to Geneva","amount":"42.50","approved":true,"comment":"Thanks!"}' -o .codenotch/preview.html
 ```
 
-Open `preview.html` in your browser to see the email. `cn project preview decision.email
---sample` prints the data the template takes, with every value empty.
+```powershell
+# PowerShell
+'{"description":"Train to Geneva","amount":"42.50","approved":true,"comment":"Thanks!"}' | cn project preview decision.email - -o .codenotch/preview.html
+```
+
+Open `.codenotch/preview.html` in your browser to see the email. The command writes it in the
+project's build folder, which git and the package leave out: an HTML file at the root of the
+project would go into the package. `cn project preview decision.email --sample` prints the
+data the template takes, with every value empty.
 
 ## Declare the email connector
 
@@ -143,7 +152,6 @@ import receiptPdf from '../templates/receipt.pdf';
 export const approveExpense = process({
     id: 'ApproveExpense',
     description: 'Asks a manager to decide on an expense, then tells the employee',
-    auth: { scope: 'system' },
     trigger: signal('expenses.submitted'),
     run: async (ctx, input: { id: string }): Promise<{ status: string }> => {
         const expense = await ctx.tables.Expense.require(input.id);
@@ -154,7 +162,11 @@ export const approveExpense = process({
             assign: { role: 'Manager' },
             dueIn: { days: 2 },
             tags: ['expense'],
-            context: { employee: expense.EmployeeEmail, description: expense.Description, amount: expense.Amount },
+            context: {
+                employee: expense.EmployeeEmail,
+                description: expense.Description,
+                amount: expense.Amount,
+            },
             form: {
                 fields: [
                     {
@@ -219,11 +231,20 @@ running.
 > If port 1025 is already taken, run `npx maildev@2 --smtp 2525` and use `2525` as the port
 > below.
 
-Register MailDev as an email connector of your local runtime, then bind the project's
-`mailer` parameter to it:
+Register MailDev as an email connector of your local runtime, deploy the project so that the
+runtime knows `mailer` is an email connector and checks the binding against it, then bind
+`mailer` to MailDev:
 
 ```bash
+# bash, zsh
 cn runtime params set maildev --type connector --connector '{"kind":"email","provider":"smtp","settings":{"host":"localhost","port":"1025","security":"none","fromAddress":"expenses@example.com","fromName":"Expenses"}}'
+cn project refresh
+cn project params set mailer --ref maildev
+```
+
+```powershell
+# PowerShell
+'{"kind":"email","provider":"smtp","settings":{"host":"localhost","port":"1025","security":"none","fromAddress":"expenses@example.com","fromName":"Expenses"}}' | cn runtime params set maildev --type connector --connector -
 cn project refresh
 cn project params set mailer --ref maildev
 ```
@@ -233,7 +254,7 @@ portal, on the **Connectors** page and on the project's page.
 
 ## Try it
 
-1. In the app, submit an expense.
+1. In the app, at `http://127.0.0.1:5005/expenses/`, submit an expense.
 2. In the portal, approve its task, as in [Step 5](add-an-approval.md).
 3. Open `http://localhost:1080`: the email `Your expense was approved` is there, with the
    receipt `expense-<id>.pdf` attached.

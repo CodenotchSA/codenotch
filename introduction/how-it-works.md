@@ -58,9 +58,12 @@ it. [Tour of a project](../get-started/project-tour.md) shows each file.
 
 A project has two names:
 
-- its **name**, such as `shop`, which identifies it on the runtime;
-- its **uri**, such as `shop`, the first segment of its addresses: its apps answer at
-  `/shop/<app>/` and its API at `/shop/api/…`.
+- its **name**, such as `expense_reports`, which identifies it on the runtime and never changes
+  once installed: lowercase letters, digits and `_`, starting with a letter;
+- its **uri**, such as `expense-reports`, the first segment of its addresses, which an
+  administrator can change: lowercase letters, digits and `-`, starting with a letter and not
+  ending with `-`. Its apps answer at `/expense-reports/<app>/` and its API at
+  `/expense-reports/api/…`.
 
 ### From sources to a running project
 
@@ -79,8 +82,10 @@ project](../build/deploy.md).
 ## Processes
 
 A process is a TypeScript function that the runtime runs for you: `run(ctx, input)`. It
-starts on a **trigger**: an HTTP request, a timer, a signal from another process, a change in
-a table, a payment event, a person completing a task, an AI agent calling a tool. See [Triggers](../build/processes/triggers.md).
+starts only on the **triggers** it lists: an HTTP request, a timer, a signal from another
+process, a change in a table, a payment event, a person completing a task, an AI agent calling
+a tool, or a start by its id, from an app, the portal or another process of the project. A
+process that lists no trigger is started by its id. See [Triggers](../build/processes/triggers.md).
 
 A process is **durable**. The runtime records each step a run takes through `ctx`, the
 object the run receives: each read and write, each HTTP call, each email, each wait. If the
@@ -103,7 +108,8 @@ A project stores its data in:
 The runtime creates them at the first deployment and updates them at every deployment. On
 its own, a deployment only adds: new tables, new columns. A rename or a removal is recorded
 in the project's **schema history**, and a removal must also be allowed by the deployment.
-See [Data](../build/data/README.md).
+A table or a document store can also say how long its records live: the runtime deletes the
+expired ones once a day. See [Data](../build/data/README.md).
 
 Processes read and write the data. Apps and other callers read it with the rights of the
 person who asks, under the [access policy](../build/data/access-policies.md) of each table.
@@ -134,17 +140,27 @@ The runtime knows two kinds of users:
   as `Manager` or `Accountant`;
 - **external** users: your customers and partners, signed in but outside your organisation.
 
-Each process, app and table declares who may use it, with one of four **scopes**:
+Each process and app declares who may use it, with a **scope**:
 
 | Scope | Who |
 | --- | --- |
 | `public` | Anyone, signed in or not |
-| `external` | Any signed-in user |
+| `external` | Any signed-in user, your organisation's users included |
 | `internal` | Your organisation's users, optionally only some roles |
-| `system` | No person: the platform and other projects' processes |
+
+A process that no person starts, such as one a timer or a signal starts, declares no scope.
+
+A table's access policy names the same audiences, with rights for each, and a fourth one,
+`system`: no person, the processes of other projects. There each caller belongs to one audience
+only: `public` is anonymous callers, `external` the signed-in users outside your organisation,
+and your organisation's users get the rights of `internal`.
 
 Machines, such as a partner system or a CI pipeline, use **API tokens**. See [API
 tokens](../platform-api/api-tokens.md).
+
+A project needs no permission for its own data and its own roles. To read or manage the users
+of the runtime, it declares **permissions** in its manifest, which an administrator accepts
+when the project is installed. See [Manage users from a process](../build/processes/users.md).
 
 ## Parameters and connectors
 
@@ -159,8 +175,10 @@ production. See [Parameters](../build/integrations/parameters.md) and
 
 Every runtime serves an administration portal at `/portal`. Administrators install
 projects, set parameters, register connectors, manage users and API tokens, and follow every
-process run step by step. Staff members see the tasks waiting for them. See the [Portal
-guide](../portal/README.md).
+process run step by step. A user with the portal's **Manager** role manages the users and
+their roles on projects, without operating the runtime. Every staff member who opens the
+portal lands on **Home**, with the apps they may open and the tasks waiting for them. See the
+[Portal guide](../portal/README.md).
 
 ## Next steps
 
