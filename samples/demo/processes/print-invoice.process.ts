@@ -38,6 +38,6 @@ export const printInvoice = process<{ id: string }, void>({
         });
 
         // The host keeps the PDF: the process has its id, its name and its size, never its bytes
-        await ctx.respond(200, { rendering: invoice });
+        await ctx.respond(200, { file: invoice });
     },
 });

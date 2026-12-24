@@ -21,7 +21,7 @@ The examples use a project named `shop` with three tables:
 | A process | `ctx.query(document, args)`. The typed queries of `ctx.table()` and `ctx.data` are compiled to CNQL too. See [Query your data](../build/data/queries.md) | The project, which reads all its own tables |
 | An HTTP client | `GET /<uri>/cnql?q=<document>`, or `POST /<uri>/cnql` with the document as a JSON string, or as XML with the content type `application/xml`. The answer is `{ rows, totalCount }`. `POST /<uri>/export` answers the rows as a CSV or JSON file: see [Export and import data](../build/data/export-and-import.md) | The caller: a signed-in user, an API token, or an anonymous visitor |
 | An AI agent | The `query_data` tool of the project's MCP endpoint. See [Expose tools to AI agents](../build/project-api/agent-tools.md) | The agent's token |
-| A terminal | `cn project query '<document>'`, which adds the project's name as `xmlns` when the document has none | The user the CLI is signed in as |
+| A terminal | `cn project query '<document>'`, which adds the project's name as `xmlns` when the document has none | The user the CLI is signed in as. An Admin of a development runtime reads every row, whatever the access policies grant |
 
 `<uri>` is the address the project answers under. In a process, `ctx.query()` also replaces each
 `{name}` placeholder of the document with the value of the same name in `args`, escaped: pass

@@ -1,8 +1,9 @@
 import { expect, expectResult, test } from './fixtures';
 import type { Locator } from '@playwright/test';
 
-// The chapter People and apps: sign-in and roles, questions to a person, users, the installable
-// app, translations, parameters. The notifications have a file of their own.
+// The chapter People and apps: sign-in and roles, questions to a person, users, the chat between
+// people, the whiteboard, the installable app, translations, parameters. The notifications and the
+// video calls have a file of their own.
 
 /** The roles the page says the person signed in holds. */
 async function rolesOf(demo: Locator) {
@@ -22,6 +23,12 @@ test.describe('a visitor', () => {
     test('a visitor does not see the users', async ({ open }) => {
         const demo = await open('users');
         await expect(demo.getByText('An administrator of the project sees the list here.')).toBeVisible();
+    });
+
+    test('a visitor is not let into the lounge', async ({ open }) => {
+        const demo = await open('people-chat');
+        await expect(demo.getByText('The lounge is for the people who are signed in: the host answered 401.')).toBeVisible();
+        await expect(demo.getByRole('button', { name: 'Send' })).toBeDisabled();
     });
 });
 
@@ -50,6 +57,83 @@ test.describe('a person signed in', () => {
             await expect(demo.getByRole('columnheader')).toHaveText(['Name', 'Email', 'Who', 'Roles here']);
         }
     });
+
+    test('the people in the lounge see each other, and write to everyone or to one of them', async ({ open, page, context }) => {
+        const demo = await open('people-chat');
+        await expect(demo.getByRole('status')).toHaveText('1 in the lounge');
+
+        // The same person in a second page is a second member, under the same name
+        const second = await context.newPage();
+        await second.goto(page.url());
+        const other = second.getByRole('region', { name: 'Try it' });
+        await expect(other.getByRole('status')).toHaveText('2 in the lounge');
+        await expect(demo.getByRole('status')).toHaveText('2 in the lounge');
+        const name = await demo.getByRole('combobox', { name: 'To' }).locator('option').nth(1).innerText();
+        expect(name.length).toBeGreaterThan(0);
+
+        // To everyone: the other page reads it under the name of its sender, the sender under 'You'
+        await demo.getByRole('textbox', { name: 'Message' }).fill('Coffee is ready');
+        await demo.getByRole('button', { name: 'Send' }).click();
+        await expect(other.getByRole('list', { name: 'Messages' }).getByRole('listitem').first()).toHaveText(`${name}: Coffee is ready`);
+        await expect(demo.getByRole('list', { name: 'Messages' }).getByRole('listitem').first()).toHaveText('You: Coffee is ready');
+
+        // To one member: the page that receives it reads that nobody else did
+        await other.getByRole('combobox', { name: 'To' }).selectOption({ index: 1 });
+        await other.getByRole('textbox', { name: 'Message' }).fill('Keep me a cup');
+        await other.getByRole('button', { name: 'Send' }).click();
+        await expect(demo.getByRole('list', { name: 'Messages' }).getByRole('listitem').first()).toHaveText(`${name} (to you only): Keep me a cup`);
+        await expect(other.getByRole('list', { name: 'Messages' }).getByRole('listitem').first()).toHaveText(`You (to ${name} only): Keep me a cup`);
+
+        // Once the other page is gone, the one that stays writes to everyone again
+        await second.close();
+        await expect(demo.getByRole('status')).toHaveText('1 in the lounge');
+        await expect(demo.getByRole('combobox', { name: 'To' })).toHaveValue('');
+    });
+});
+
+test('two pages draw and write on one board, each seeing the pointer and the work of the other', async ({ open, page, context }) => {
+    const demo = await open('whiteboard');
+    await expect(demo.getByRole('status')).toHaveText('1 at the board');
+    const second = await context.newPage();
+    await second.goto(page.url());
+    const other = second.getByRole('region', { name: 'Try it' });
+    await expect(demo.getByRole('status')).toHaveText('2 at the board');
+
+    // Whatever earlier runs left there
+    await demo.getByRole('button', { name: 'Clear the board' }).click();
+    const [mine, theirs] = [demo, other].map(side => side.getByRole('img', { name: 'Board' }));
+    await expect(mine.locator('polyline, text')).toHaveCount(0);
+    await expect(theirs.locator('polyline, text')).toHaveCount(0);
+
+    // The line is on the other page before the button of the mouse is up, with the pointer that draws it
+    const board = (await mine.boundingBox())!;
+    await page.mouse.move(board.x + 100, board.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(board.x + 300, board.y + 200, { steps: 10 });
+    await expect(theirs.locator('polyline')).toHaveCount(1);
+    await expect(theirs.getByLabel('Pointer of Guest')).toBeVisible();
+    await page.mouse.up();
+    await expect.poll(async () => theirs.locator('polyline').getAttribute('points'))
+        .toBe(await mine.locator('polyline').getAttribute('points'));
+
+    // So is a text, letter by letter. Enter ends it
+    await other.getByRole('button', { name: 'Write' }).click();
+    await theirs.click({ position: { x: 200, y: 300 } });
+    await second.keyboard.type('Two sugars');
+    await expect(mine.getByText('Two sugars')).toBeVisible();
+    await second.keyboard.press('Enter');
+    await expect(theirs.getByText('Two sugars')).toBeVisible();
+
+    // Whoever comes later finds both
+    await expect(async () => {
+        await second.reload();
+        await expect(theirs.locator('polyline')).toHaveCount(1, { timeout: 3000 });
+        await expect(theirs.getByText('Two sugars')).toBeVisible({ timeout: 3000 });
+    }).toPass();
+
+    await demo.getByRole('button', { name: 'Clear the board' }).click();
+    await expect(theirs.locator('polyline, text')).toHaveCount(0);
+    await expect(demo.getByRole('alert')).toHaveCount(0);
 });
 
 test('a question waits for the person who has its link, and goes on with the answer', async ({ open, page }) => {

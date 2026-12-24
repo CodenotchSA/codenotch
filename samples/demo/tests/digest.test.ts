@@ -21,7 +21,7 @@ test('the hourly digest fires once per advanced hour', async ({ env }) => {
 
 test('env.user creates a real user in the throwaway environment', async ({ env }) => {
     await env.table('contacts').seed([]);
-    const someone = await env.user({ roles: ['Dev'], name: 'Test Someone' });
+    const someone = await env.user({ roles: ['Admin'], name: 'Test Someone' });
 
     const run = await env.start('CreateContact', {
         input: { firstname: 'Ada', lastname: 'Lovelace' },

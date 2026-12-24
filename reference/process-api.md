@@ -28,7 +28,7 @@ of `run`'s input and output.
 | --- | --- | --- | --- |
 | `id` | `string` | Required | The name of the process, unique in the project |
 | `description` | `string` | None | One sentence for the portal and the OpenAPI description |
-| `auth.scope` | `'public'`, `'external'` or `'internal'` | None | The people who may start the process: through its routes, its tools, and by its id. Required with an `api` or `mcp.tool` trigger. Without `auth`, no person starts the process. See [Triggers](../build/processes/triggers.md#who-may-start-a-process) |
+| `auth.scope` | `'public'`, `'external'` or `'internal'` | None | The people who may start the process: through its routes, its tools, and by its id. Required with an `api`, `mcp.tool` or `room(…).join()` trigger. Without `auth`, no person starts the process. See [Triggers](../build/processes/triggers.md#who-may-start-a-process) |
 | `auth.roles` | `string[]` | None | With `external` or `internal`: the caller must hold one of these roles. Names match without regard to case |
 | `trigger` | A trigger, or an array of triggers | `call()` | The ways the process starts, and the only ones. See [Triggers](../build/processes/triggers.md) |
 | `kind` | `'durable'` or `'ephemeral'` | `'durable'` | See [Ephemeral processes](../build/processes/ephemeral-processes.md) |
@@ -48,6 +48,7 @@ and `concurrency`.
 | --- | --- | --- | --- |
 | `api.get(route, options?)`, `api.post`, `api.put`, `api.delete` | An HTTP request matches the route under `/<uri>/api/` | `headers`, `rawBody`, `cors`, `rateLimit` | [Routes](../build/project-api/routes.md) |
 | `mcp.tool(name, options)` | An AI agent calls the tool | `description` (required), `effect`, `idempotent`, `title` | [Expose tools to AI agents](../build/project-api/agent-tools.md) |
+| `room(type).join()` | A page asks to join a room of the type, which `defineRoom` declared. The input is `{ room }`, the id of the room. One process per type | None | [Exchange live messages in a room](../build/apps/rooms.md) |
 | `signal(ref, options?)` | A signal named `ref`, or below it, is sent | `retry` | [Wait, signal and combine](../build/processes/waits-and-signals.md#signals) |
 | `timer(schedule, options?)` | A duration, a repeating interval or a cron expression is due. The input is a `TimerOccurrence` | `missed`, `timeZone`, `retry` | [Triggers](../build/processes/triggers.md#timers) |
 | `install(options?)` | The project is deployed. The input is an empty object, `{}` | `once` | [Triggers](../build/processes/triggers.md#after-a-deployment) |
@@ -69,6 +70,12 @@ signal to its run, at most 21.
 `events<E>()` declares the events of a process, for its `events` key: `E` maps each event
 name to the type of its payload.
 
+`defineRoom({ name, presence?, client?, server? })` declares a type of room, for `room()`,
+`ctx.room` and the `cn.room` of an app. `presence` is `'none'` (the default), `'count'`,
+`'connection'` or `'full'`. `messages<M>()` declares the messages of `client`, which the pages
+send, and of `server`, which processes send: `M` maps the name of each message to the type of
+its content. See [Exchange live messages in a room](../build/apps/rooms.md).
+
 ## ctx: the run and its caller
 
 | Member | What it is | See |
@@ -87,7 +94,7 @@ name to the type of its payload.
 | `ctx.random()` | A random number from 0 to 1, the same at every replay | [Durable execution](../build/processes/durable-execution.md#the-replay-rule) |
 | `ctx.uuid()` | A new UUID, the same at every replay | [Durable execution](../build/processes/durable-execution.md#the-replay-rule) |
 | `ctx.run(fn)` | Runs `fn` once, live, and records its result | [Durable execution](../build/processes/durable-execution.md#record-a-value-from-the-real-world-ctxrun) |
-| `ctx.log.debug(message, data?)`, `.info`, `.warn`, `.error` | Writes a line to the runtime's console, once | [Durable execution](../build/processes/durable-execution.md#the-replay-rule) |
+| `ctx.log.debug(message, data?)`, `.info`, `.warn`, `.error` | Writes a line to the runtime's console, once, at the level of the method: a `debug` line shows only at the `debug` [log level](../operate/telemetry.md#change-the-log-level) | [Durable execution](../build/processes/durable-execution.md#the-replay-rule) |
 
 ## ctx: waits, signals and composition
 
@@ -102,6 +109,7 @@ name to the type of its payload.
 | `ctx.map(items, { concurrency }, fn)` | Runs `fn` for each item, a few at a time | [Wait, signal and combine](../build/processes/waits-and-signals.md#run-steps-in-parallel-ctxmap) |
 | `ctx.withTimeout(duration, promise)` | Throws a `TimeoutError` when the promise does not end in time | [Wait, signal and combine](../build/processes/waits-and-signals.md#give-up-after-a-while-ctxwithtimeout) |
 | `ctx.sendEvent(name, payload)` | Sends a declared event to whoever follows the run | [Wait, signal and combine](../build/processes/waits-and-signals.md#send-events-to-whoever-follows-the-run) |
+| `ctx.room(type, id).send(name, content)` | Sends a message the type declares under `server` to every page in the room. Any other message fails with `room.message.refused` | [Exchange live messages in a room](../build/apps/rooms.md#send-from-a-process) |
 
 ## ctx: data
 
@@ -115,8 +123,10 @@ name to the type of its payload.
 
 A table or document store handle has `read`, `require`, `write`, `patch` and `delete`,
 `waitChange` and `streamChanges` (see [React to data changes](../build/data/change-signals.md)),
-and a table handle the query methods (see [Query your data](../build/data/queries.md)). A write
-stays when the run fails later: `write`, `patch` and `delete` take `{ undoOnFailure: true }`,
+and a table handle the query methods (see [Query your data](../build/data/queries.md)), with
+`addColumn`, `columns`, `changeColumn` and `dropColumn` on an extensible table (see [Let users
+add columns to a table](../build/data/custom-columns.md)). A write
+stays when the run fails later: `write`, `patch`, `delete` and `dropColumn` take `{ undoOnFailure: true }`,
 and a `ctx.data` write `.run({ undoOnFailure: true })`, to have it undone (see [Handle errors and
 compensate](../build/processes/errors.md#undo-a-write-when-the-run-fails)).
 
@@ -134,12 +144,14 @@ compensate](../build/processes/errors.md#undo-a-write-when-the-run-fails)).
 | `ctx.payment(binding?)` | A payment connector | [Take payments](../build/monetization/payments.md) |
 | `ctx.http(binding?)` | An `http` connector: `fetch(path, options?)` calls the API whose base URL and credential the operator set, with the options and the response of `ctx.fetch`. A path that leaves the base URL fails with `http.invalid` | [Call an HTTP API through a connector](../build/integrations/http-apis.md) |
 | `ctx.git(binding?)` | A `git` connector: `read`, `list`, `log`, `diff` and `changes` read the files of a repository at a version, `commit` writes several as one commit and fails with `git.conflict` when a file changed since its `base` | [Read and write files in a Git repository](../build/integrations/git-repositories.md) |
+| `ctx.command(binding?)` | A `command` connector: `run(args?, { stdin? })` runs the program the operator set, on the runtime's machine, and answers `exitCode`, `ok`, `stdout`, `stderr` and `json()`. Arguments are refused with `command.invalid` unless the operator allowed them. A run is tried once | [Run a program of the runtime's machine through a connector](../build/integrations/commands.md) |
 | `ctx.decision(binding?)` | A `decision` connector: `ask({ state, questions, assets?, model? })` answers typed questions (`noul`, `choice`, `score`, `box`) about a state, each answer with its confidence | [Ask a decision model](../build/integrations/decision-models.md) |
 | `ctx.credits(name)` | A balance of credits | [Credits](../build/monetization/credits.md) |
 | `ctx.meter(name)` | A usage meter | [Usage meters](../build/monetization/meters.md) |
 | `ctx.subscription(plan, { tenant }?)` | The subscriptions of a plan | [Subscriptions](../build/monetization/subscriptions.md) |
 | `ctx.webPush` | Push notifications to the browsers a user subscribed for an app: `send({ user, app, title, body, url?, icon?, tag?, ttl?, data? })`, `devices({ user, app })`, `remove({ user, app, device? })`. A `url` outside the app, a `ttl` over 28 days or a `data` that is not an object fails with `webPush.invalid` | [Send push notifications](../build/apps/push-notifications.md) |
-| `ctx.render` | Renders an email or a PDF from a template | [Render emails and PDFs](../build/renderings.md) |
+| `ctx.render` | Renders an email or a PDF from a template. A PDF is stored: `ctx.render.pdf` returns a `StoredFile` | [Render emails and PDFs](../build/renderings.md) |
+| `ctx.files` | The stored files of the project, uploads and PDFs: `keep(file, { user?, tags? })` keeps an upload after its run, `update(file, { user?, tags? })` sets its labels, `read(file)` returns its bytes up to 8 MB (`files.tooLarge` beyond), `delete(file)`, `share(file, { validity, user? })` returns a link to a kept file, valid at most 365 days. Each takes a `StoredFile` or its `fileId`; a file another project owns fails with `files.notFound` | [Receive files](../build/project-api/uploads.md) |
 | `ctx.userTask(definition, { detached }?)` | Gives a person a task and returns its handle | [Ask a person: user tasks](../build/user-tasks.md) |
 
 ## ctx: the tenant's users
@@ -156,6 +168,8 @@ process](../build/processes/users.md).
 | `ctx.users.create(user)` | Creates a user without an account, with roles of this project if `roles` lists some | `users.write` |
 | `ctx.users.update(id, changes)` | Changes a user's names, email, phone, language or group | `users.write` |
 | `ctx.users.invite(id, { expiresInDays?, redirectUrl? })` | Issues an invitation and answers `{ link, expiresAt }`. Sends nothing | `users.write` |
+| `ctx.users.suspend(id, { reason? }?)` | Suspends the user, with the reason they are shown, and answers the user | `users.write` |
+| `ctx.users.unsuspend(id)` | Lifts the user's suspension and answers the user | `users.write` |
 | `ctx.users.delete(id)` | Deletes the user with their roles | `users.delete` |
 | `ctx.users.getRoles(id, { project }?)` | The roles the user holds on this project, another one, or `'portal'` | Nothing on this project. Elsewhere `users.read`, or the permission that gives roles there |
 | `ctx.users.setRoles(id, roles, { project }?)` | Replaces the roles the user holds on this project, another one, or `'portal'` | Nothing on this project. `roles.projects` on another project, `roles.portal` on the portal |
@@ -165,8 +179,9 @@ process](../build/processes/users.md).
 
 | Member | What it is | See |
 | --- | --- | --- |
-| `ctx.respond(status, body?, headers?)` | Answers the HTTP request that started the run, once: JSON, text, bytes, a stored rendering or an object of a bucket. `{ bytes }` above 1 MB throws `respond.tooLarge` | [Requests, responses and errors](../build/project-api/requests-and-responses.md#choose-the-format-of-the-answer) |
+| `ctx.respond(status, body?, headers?)` | Answers the HTTP request that started the run, once: JSON, text, bytes, a stored file or an object of a bucket. `{ bytes }` above 1 MB throws `respond.tooLarge` | [Requests, responses and errors](../build/project-api/requests-and-responses.md#choose-the-format-of-the-answer) |
 | `ctx.streamSignals(refs)` | Answers the HTTP request with a live stream of signals | [Stream live updates](../build/project-api/streaming.md) |
+| `ctx.room(type, id).accept()` | Lets the page that asked into the room, in a process started by `room(type).join()`. It is the answer of the run, in place of `ctx.respond` | [Exchange live messages in a room](../build/apps/rooms.md#declare-the-room-and-decide-who-joins) |
 | `ctx.onCompensate(fn)` | Registers how to undo the step that has succeeded | [Handle errors and compensate](../build/processes/errors.md#undo-something-that-is-not-a-write) |
 | `ctx.compensate()` | Runs at once, newest first, the handlers of `ctx.onCompensate` and the undo of the writes made with `undoOnFailure`, without failing the run | [Handle errors and compensate](../build/processes/errors.md#undo-and-carry-on-ctxcompensate) |
 | `ctx.continueAsNew(input)` | Starts the run again from the top, with a fresh journal and this input. 1,000 times in a row without waiting fails the run with `generations.limit` | [Durable execution](../build/processes/durable-execution.md#keep-the-journal-small) |
@@ -210,12 +225,17 @@ The package exports the types of every value above. The ones a process meets mos
 | `RecordChange` | The input of a record-change run: `project`, `datastore`, `kind`, `recordId`, `op`, `fields`, `by`, `at` |
 | `CallerIdentity` | The type of `ctx.user` |
 | `ApiRequest` | The type of `ctx.request` |
-| `ResponseBody` | What `ctx.respond` takes: a JSON value, a `Uint8Array`, or one of the forms `TextResponse`, `BytesResponse`, `RenderingResponse`, `ObjectResponse` and `JsonResponse` |
+| `ResponseBody` | What `ctx.respond` takes: a JSON value, a `Uint8Array`, or one of the forms `TextResponse`, `BytesResponse`, `FileResponse`, `ObjectResponse` and `JsonResponse` |
+| `StoredFile` | A stored file of the project: `fileId`, `filename`, `contentType`, `sizeBytes`. What `ctx.render.pdf` returns, and what an upload fills in the input: a property of the input typed `StoredFile` or `StoredFile[]` takes files. See [Receive files](../build/project-api/uploads.md) |
+| `FileRef`, `FileLabels`, `FileShareOptions` | A `StoredFile` or its `fileId`; the `{ user?, tags? }` of `ctx.files`; the `{ validity, user? }` of `ctx.files.share` |
 | `FetchOptions`, `FetchResponse` | The options and the response of `ctx.fetch` |
 | `CallHandle` | What `ctx.call` returns |
 | `DurationLike` | Every form a duration may take: ISO-8601 text, milliseconds, an object, a `Duration` |
 | `RetryPolicy` | `{ attempts, interval?, backoff? }` |
 | `Json`, `Serializable` | The values a payload can hold, interfaces included |
 | `Serialized<T>` | Checks a type member by member: the compiler refuses a member that JSON does not keep, such as a `Map`, a `Set`, a function, a `bigint`, a `Promise` or binary data, and names it |
+| `AddedColumn`, `AddedColumnInput`, `AddedColumnType` | A column added to an extensible table, what `addColumn` takes, and its types: `'text'`, `'number'`, `'date'`, `'datetime'`, `'boolean'`, `'enum'` |
+| `AddedColumnChange`, `DroppedColumn` | What `changeColumn` takes, and what `dropColumn` resolves with |
+| `ExtensibleTableHandle` | The handle of an extensible table reached by name, as the generated `ctx.tables` types it: `custom` in its writes and `custom(name)` in its queries |
 | `TenantUser`, `PermissionName` | A user of `ctx.users`, and the name of a permission |
 | `ProjectTables`, `ProjectParams` | The interfaces the CLI's generated files extend, so that `ctx.tables` and `ctx.params` are typed |

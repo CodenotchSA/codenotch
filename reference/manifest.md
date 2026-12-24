@@ -48,7 +48,7 @@ anywhere, for editors, and ignored.
 | `version` | string | Yes | | The version of the project. `cn project bump` raises it |
 | `index` | string | No | The app named `index`, else the first app by name | The `app.name` of the app that `/<uri>/` redirects to |
 | `languages` | string[] | No | `["en"]` | The languages of the apps and of the [translation files](../build/apps/translations.md). An app starts in the first one |
-| `roles` | object[] | No | `Admin` and `Dev` | The roles of the project. See [`roles`](#roles) |
+| `roles` | object[] | No | `Admin` | The roles of the project. See [`roles`](#roles) |
 | `parameters` | object[] | No | `[]` | The values each deployment provides. See [`parameters`](#parameters) |
 | `permissions` | object[] | No | `[]` | What the project needs from the runtime beyond its own data, accepted when it is installed. See [`permissions`](#permissions) |
 | `cors` | `"any"`, string[] or `false` | No | `false` | The default answer of the project's API routes to pages of other sites. See [`cors`](#cors) |
@@ -64,8 +64,8 @@ anywhere, for editors, and ignored.
 | `uid` | Three segments separated by `.`, each made of lowercase letters and digits and starting with a letter | `com.example.expenses` |
 
 - **Reserved segments.** Neither `name` nor `uri` can be one of the segments the runtime answers
-  itself, compared ignoring case: `_auth`, `_fake`, `.well-known`, `apitokens`, `app`,
-  `assistant`, `cnql`, `connector-events`, `debug`, `docs`, `export`, `health`, `import`,
+  itself, compared ignoring case: `_auth`, `_fake`, `.well-known`, `apitokens`, `app`, `assistant`,
+  `cnql`, `connector-events`, `debug`, `docs`, `export`, `file-links`, `files`, `health`, `import`,
   `instances`, `invitation-links`, `invitations`, `is_authenticated`, `login`, `logout`, `mcp`,
   `notifications`, `oauth2`, `openapi`, `openapi.json`, `packages`, `portal`, `project`,
   `projects`, `renderings`, `signals`, `task-links`, `tasks`, `tenant`, `users`, `webhooks`.
@@ -91,8 +91,7 @@ access policies of tables can require.
 | `name` | string | Yes | The name of the role, such as `Manager` |
 | `description` | string | No | What the role is for, shown in the portal |
 
-Every project has the roles `Admin` and `Dev`: the compile adds them when the manifest does not
-declare them.
+Every project has the role `Admin`: the compile adds it when the manifest does not declare it.
 
 ### `parameters`
 
@@ -107,7 +106,7 @@ a connector that each deployment provides.
 | `description` | string | No | | Shown in the portal next to the value to set |
 | `default` | string, number or boolean | No | | The value while none is set, required or not. Refused on `secret` and `connector` |
 | `clientVisible` | boolean | No | `false` | Gives the value to the project's apps, as `cn.params.<name>`. Refused on `secret` and `connector` |
-| `kind` | string | On `connector` | | The kind of connector: `payment`, `email`, `sms`, `chat`, `objectStorage`, `fileTransfer`, `database`, `llm`, `decision`, `signingKey`, `http` or `git`. Refused on the other types |
+| `kind` | string | On `connector` | | The kind of connector: `payment`, `email`, `sms`, `chat`, `objectStorage`, `fileTransfer`, `database`, `llm`, `decision`, `signingKey`, `http`, `git` or `command`. Refused on the other types |
 | `requires` | string[] | No | | The capabilities the bound connector must offer, checked when it is bound and at each deployment. Only on `connector` |
 
 The capabilities `requires` can name, by kind:
@@ -120,7 +119,7 @@ The capabilities `requires` can name, by kind:
 | `chat` | `channelOverride` |
 | `objectStorage` | `presignedUrls` |
 | `database` | `schemaDiscovery` |
-| `llm` | `structuredOutput`, `imageInput`, `pdfInput`, `toolUse`, `embeddings` |
+| `llm` | `structuredOutput`, `imageInput`, `pdfInput`, `toolUse`, `embeddings`, `webSearch`, `webFetch`, `codeExecution`, `reasoningEffort` |
 | `decision` | `imageInput` |
 
 ### `permissions`
@@ -139,7 +138,7 @@ permissions](../build/deploy.md#accept-the-projects-permissions).
 | Permission | What it allows |
 | --- | --- |
 | `users.read` | Read every user of the runtime, internal or external |
-| `users.write` | Create and change users, and invite them. Never their roles |
+| `users.write` | Create, change and suspend users, and invite them. Never their roles |
 | `users.delete` | Delete a user |
 | `roles.projects` | Give a user roles on another project |
 | `roles.portal` | Give a user roles on the portal, `Admin` included |
@@ -175,7 +174,11 @@ AI agents](../build/project-api/agent-tools.md).
 
 The compile writes four more keys into the manifest of the package, from your sources: `apps`,
 `processes`, `activities` and `templates`. Never write them in your `manifest.json`: the CLI
-finds your apps, processes, activities and templates on its own.
+finds your apps, processes, activities and templates on its own. Each `file` in them is a path
+inside the package, from its root: a deployment refuses an absolute path, a drive or a path
+with `..`. An app's `file` must name its `index.html` in a folder of its own, such as
+`web/index.html`: the runtime serves that folder to anyone, so a deployment refuses an
+`index.html` at the root of the package.
 
 ## App manifest
 
@@ -184,11 +187,10 @@ package carries it with the app's bundle.
 
 ```json
 {
-    "app": { "name": "approvals", "description": "Approve the expenses of your team", "logoURL": "assets/logo.svg" },
+    "app": { "name": "approvals", "displayName": "Approvals", "description": "Approve the expenses of your team", "logoURL": "assets/logo.svg" },
     "auth": { "scope": "internal", "roles": ["Manager"] },
     "html": { "title": "Expenses: approvals" },
     "pwa": {
-        "name": "Approvals",
         "start_url": "./",
         "display": "standalone",
         "icons": [{ "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
@@ -210,7 +212,8 @@ key it does not know; `cn validate` warns about it, since it is most likely a ty
 
 | Key | Type | Required | Default | What it is |
 | --- | --- | --- | --- | --- |
-| `name` | string | Yes | | The name of the app, and the segment of its address: `/<uri>/<name>/`. Unique in the project, and never `mcp` or `export` |
+| `name` | string | Yes | | The name of the app, and the segment of its address: `/<uri>/<name>/`. Unique in the project, and never `mcp`, `export`, `live` or `rooms` |
+| `displayName` | string | No | The `name`, with spaces for `-` and `_` and a capital first letter: `sales-desk` shows as `Sales desk` | The name people read: on the portal, in the title of the page when `html` gives none, and for the installed app when `pwa` gives none. Without it, the portal calls the app a project's address opens by the project's name |
 | `description` | string | No | | Shown with the app on the project's page of the portal and by `cn runtime apps` |
 | `logoURL` | string | No | The smallest of the `pwa` icons | The icon of the browser tab: a file of the project, looked for next to the app manifest, then from the project's root, or an `http:`, `https:` or `data:` address |
 
@@ -219,7 +222,7 @@ key it does not know; `cn validate` warns about it, since it is most likely a ty
 | Key | Type | Required | What it is |
 | --- | --- | --- | --- |
 | `scope` | string | Yes | `public` (anyone), `external` (any signed-in user) or `internal` (your organisation's users) |
-| `roles` | string[] | No | With `external` and `internal`, the user must hold one of these roles on the project. Each must be a role of `manifest.json`, or `Admin` or `Dev` |
+| `roles` | string[] | No | With `external` and `internal`, the user must hold one of these roles on the project. Each must be a role of `manifest.json`, or `Admin` |
 
 The block takes no other key. See [Control who opens an
 app](../build/apps/access-and-sign-in.md).
@@ -228,7 +231,7 @@ app](../build/apps/access-and-sign-in.md).
 
 | Key | Type | Default | What it is |
 | --- | --- | --- | --- |
-| `title` | string | The app's name | The title of the page |
+| `title` | string | The app's `displayName`, else its `name` | The title of the page |
 | `description` | string | | The `description` meta tag |
 | `author` | string | | The `author` meta tag |
 | `keywords` | string | | The `keywords` meta tag |
@@ -237,25 +240,26 @@ app](../build/apps/access-and-sign-in.md).
 ### `pwa`
 
 The `pwa` section is the app's [web app
-manifest](https://developer.mozilla.org/en-US/docs/Web/Manifest). The runtime serves it as
-written at `/<uri>/<app>/manifest.webmanifest`, and the build adds a service worker to the app.
+manifest](https://developer.mozilla.org/en-US/docs/Web/Manifest). The build writes it into the
+app as `manifest.webmanifest`, with the default below for a key you leave out, and adds a
+service worker to the app. The runtime serves the file at `/<uri>/<app>/manifest.webmanifest`.
 See [Make an app installable](../build/apps/installable-apps.md).
 
-| Key | Type | What it is |
-| --- | --- | --- |
-| `name` | string | The name of the installed app |
-| `short_name` | string | The name under its icon, where space is short |
-| `description` | string | What the app does |
-| `start_url` | string | Where the installed app opens. `./` is the app's own address |
-| `scope` | string | The addresses that belong to the installed app |
-| `display` | string | `fullscreen`, `standalone`, `minimal-ui` or `browser` |
-| `display_override` | string[] | Display modes to try first: the values of `display`, `window-controls-overlay` and `tabbed` |
-| `orientation` | string | The orientation of the screen, such as `portrait` |
-| `theme_color` | string | The color of the window's title bar, also set as the page's `theme-color`. A CSS color: `#2563eb`, `rgb(37, 99, 235)` or `white` |
-| `background_color` | string | The color shown while the app starts. A CSS color |
-| `icons` | object[] | The icons of the installed app. See below |
-| `lang` | string | The language of the app: one of the project's `languages`, or a regional variant of one, such as `fr-CH` |
-| `dir` | string | The direction of the text: `ltr`, `rtl` or `auto` |
+| Key | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `name` | string | The app's `displayName`, else its name | The name of the installed app |
+| `short_name` | string | The app's `displayName`, else its name | The name under its icon, where space is short |
+| `description` | string | | What the app does |
+| `start_url` | string | `./` | Where the installed app opens. `./` is the app's own address |
+| `scope` | string | `./` | The addresses that belong to the installed app |
+| `display` | string | `standalone` | `fullscreen`, `standalone`, `minimal-ui` or `browser` |
+| `display_override` | string[] | | Display modes to try first: the values of `display`, `window-controls-overlay` and `tabbed` |
+| `orientation` | string | | The orientation of the screen, such as `portrait` |
+| `theme_color` | string | | The color of the window's title bar, also set as the page's `theme-color`. A CSS color: `#2563eb`, `rgb(37, 99, 235)` or `white` |
+| `background_color` | string | | The color shown while the app starts. A CSS color |
+| `icons` | object[] | | The icons of the installed app. See below |
+| `lang` | string | | The language of the app: one of the project's `languages`, or a regional variant of one, such as `fr-CH` |
+| `dir` | string | | The direction of the text: `ltr`, `rtl` or `auto` |
 
 The section also accepts `id`, `categories`, `screenshots`, `shortcuts`,
 `prefer_related_applications`, `related_applications`, `launch_handler`, `protocol_handlers`,

@@ -56,6 +56,9 @@ Dotted names belong to the runtime, which counts them by itself:
 | `chat.sent` | One per chat message a connector sent |
 | `llm.tokens.input` | The input tokens of each `ctx.llm().generate`. The texts and the searches that the [search by meaning](../data/text-search.md#search-by-meaning) turns into vectors count there too, for no user |
 | `llm.tokens.output` | The output tokens of each `ctx.llm().generate` |
+| `llm.tools.webSearch` | The web searches the model made in each `ctx.llm().generate`, as the provider counts them |
+| `llm.tools.webFetch` | The web pages the model read in each `ctx.llm().generate` |
+| `llm.tools.codeExecution` | The times the model ran code in each `ctx.llm().generate` |
 | `decision.tokens.input` | The input tokens of each `ctx.decision().ask`, images included |
 
 They count once the provider accepted the call, for the user who started the run. A run

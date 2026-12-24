@@ -301,7 +301,7 @@ activities. A mock receives what the process sent and returns what the step retu
 
 | To replace | Use |
 | --- | --- |
-| A connector: email, SMS, chat, payment, LLM, decision, HTTP API, Git, object storage, file transfer, signing key | `env.email().mock({ send })`, `env.http('crm').mock({ fetch })`, `env.decision().mock({ ask })`, … Name the connector parameter when the project has several of a kind: `env.email('mailer')` |
+| A connector: email, SMS, chat, payment, LLM, decision, HTTP API, Git, command, object storage, file transfer, signing key | `env.email().mock({ send })`, `env.http('crm').mock({ fetch })`, `env.decision().mock({ ask })`, … Name the connector parameter when the project has several of a kind: `env.email('mailer')` |
 | An HTTP call of `ctx.fetch` | `env.onFetch('https://api.example.com/rates/*', (request) => ({ status: 200, body: { rate: '0.94' } }))` |
 | One of your activities | `env.mock(activity, fn)`, with the activity imported from its `*.activity.ts` file |
 

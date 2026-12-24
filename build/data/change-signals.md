@@ -1,9 +1,9 @@
 # React to data changes
 
-A table or a document store can announce every change of its records. A process then waits for
-the next change of a record, starts on every change, or streams the changes to an app. This page
-shows the three ways, what a change carries, and the rules that keep a process from waking
-itself up.
+A table or a document store can announce every change of its records. An app then keeps what it
+shows up to date, and a process waits for the next change of a record, starts on every change,
+or streams the changes. This page shows each way, what a change carries, and the rules that
+keep a process from waking itself up.
 
 ## Before you begin
 
@@ -96,10 +96,39 @@ export const onInvoiceChange = process({
 - `table('Invoice', null, { project: 'billing' })` names the project that owns the table, when
   it is another project.
 
+## Follow the changes from an app
+
+A page follows a table, a document store or one record with `cn.subscribe`, without a process:
+
+```tsx
+const live = cn.subscribe([cn.tables.Invoice, { of: cn.tables.Customer, id: customerId }]);
+live.on('ready', reload);
+live.on('change', reload);
+```
+
+`reload` stands for your own function, which reads again what the page shows. [Build a React
+app](../apps/react.md#follow-the-changes-of-a-table) has a complete component.
+
+The [access policy](access-policies.md) decides who may follow what, by the `read` it gives the
+visitor:
+
+| `read` | Following the whole table or store | Following one record |
+| --- | --- | --- |
+| `'all'` | Every change | Its changes |
+| `'rls'` | The changes of the records granted to the visitor | Its changes when the record is granted to the visitor, refused otherwise |
+| `'none'` | Refused | Refused |
+
+- **One refused source refuses the whole subscription.** So does a table or a store that does
+  not turn its change signals on.
+- **The rights are checked again** each time the page reconnects, at least once an hour.
+- **A page never learns who made a change**, unlike a process.
+- **A grant is not a change.** Someone who is given a record hears of it at its next change.
+
 ## Stream the changes to an app
 
-A process started by an HTTP request can answer with a live stream of the changes, as
-Server-Sent Events, instead of a body:
+When a rule of your own decides who follows the changes, let a process check it. A process
+started by an HTTP request can answer with a live stream of the changes, as Server-Sent
+Events, instead of a body:
 
 ```ts
 // processes/follow-invoices.process.ts
@@ -149,5 +178,7 @@ Tables have no audit option yet.
 ## Next steps
 
 - [Wait, signal and combine](../processes/waits-and-signals.md): combine a wait with others.
+- [Build a React app](../apps/react.md#follow-the-changes-of-a-table): follow the changes from a
+  page.
 - [Stream live updates](../project-api/streaming.md): follow a stream from an app.
 - [Process API](../../reference/process-api.md): `RecordChange` and the triggers in full.

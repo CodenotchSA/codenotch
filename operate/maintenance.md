@@ -132,7 +132,8 @@ when the runtime restarts more often than once a day.
 | What undoes the table writes of a run | After `JOURNAL_TTL_DAYS`, 7 days by default: an older write is never undone |
 | The audit trail | After `AUDIT_TTL_DAYS`, 365 days by default |
 | A project's deployment log | Beyond its last 50 entries |
-| A request body uploaded as `application/octet-stream` | When its run ends |
+| A file uploaded to a run that did not keep it | When its run ends, or at once when the request starts no run. The daily cleanup deletes one left behind a day later |
+| A file a run deleted with `ctx.files.delete` | At once for any other run; its bytes when that run ends |
 | The clones the `git` connector makes | 30 days after their last use |
 | The records of a table or a document store whose project declares a retention | Once they expire, while retention is on |
 

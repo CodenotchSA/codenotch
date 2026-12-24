@@ -63,7 +63,7 @@ to the new declarations:
 
 A table or a store without an access policy is read and written by your processes only. An
 export of a table or a store reads with the same rights, and an import is an action of a portal
-`Admin` or `Dev`: see [Export and import data](export-and-import.md).
+`Admin`: see [Export and import data](export-and-import.md).
 
 Every write of a process is a step of its run, and it stays when the run fails later. A write
 that must not outlive a failed run asks for its undo with `undoOnFailure`: see [Handle errors
@@ -81,6 +81,7 @@ live](tables.md#how-long-rows-live).
 | Read, write and delete one row from a process | [Read and write records](read-and-write.md) |
 | Write several rows in one transaction, write many rows at once, undo a write | [Write in transactions and in bulk](transactions-and-bulk-writes.md) |
 | Filter, sort, join and count rows, in TypeScript or in CNQL | [Query your data](queries.md) |
+| Let the users of your app add their own columns to a table | [Let users add columns to a table](custom-columns.md) |
 | Search a text column by its words or by its meaning | [Search text by words and by meaning](text-search.md) |
 | Declare a document store and use its documents | [Document stores](document-stores.md) |
 | Delete old records on their own | [How long rows live](tables.md#how-long-rows-live) |

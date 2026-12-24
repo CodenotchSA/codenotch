@@ -18,6 +18,7 @@ mock to `payments`, `recipes`, `bucket` and `passKey`, one of each kind shared b
 | `recipes` | Git repository | A mock, or a repository and its branch `main` |
 | `bucket` | Object storage | A mock, which is a folder of the host, or an S3 bucket or an Azure Blob container |
 | `passKey` | Signing key | A mock, or what `openssl ecparam -name prime256v1 -genkey -noout` writes |
+| `sorter` | Command | The full path of the system's `sort`: `/usr/bin/sort`, or `C:\Windows\System32\sort.exe` |
 | `mail` | Email | An SMTP server; Mailpit only catches the emails, on `localhost`, port `1025` |
 | `reader` | LLM | The key of a provider, or the address of a model on your machine |
 | `reviews` | Decision model | The key of a TypeSafe account |

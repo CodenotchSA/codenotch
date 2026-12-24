@@ -18,9 +18,10 @@ license in detail.
   and the deployment profile, such as `Standalone`. **Instances**: how many nodes are active,
   out of how many configured. **License**: its state and its end date, with **Manage
   license →**.
-- The telemetry: "Telemetry configured: logs, metrics and traces are collected.", with **Open
-  Telemetry UI ↗**, or "Telemetry goes to the console only." with a link to [Logs, metrics and
-  traces](../operate/telemetry.md).
+- The telemetry: "The recent logs and metrics are kept in the portal, until the host
+  restarts.", with **Open Telemetry**; "Telemetry configured: logs, metrics and traces are
+  collected.", with **Open Telemetry UI ↗**; or "Telemetry goes to the console only." with a
+  link to [Logs, metrics and traces](../operate/telemetry.md).
 - **Version**, **Database** (its name, provider and server) and **Storage**: where each kind of
   data lives, such as the database, files on this node or an object storage.
 - **Running instances**: one card per node of the runtime, with its status, memory, CPU,
@@ -87,6 +88,9 @@ its searches by meaning are refused.
 3. Type the **Embedding model**, such as `nomic-embed-text` or `text-embedding-3-small`.
 4. Click **Save**.
 
+On PostgreSQL, a vector holds at most 2,000 numbers, and `gemini-embedding-001` makes vectors of
+3,072. With this model, set **Embedding dimensions** to `768` on the Gemini connector first.
+
 Saving makes one vector, to check the setting. The tab then shows the model and how many numbers
 each of its vectors holds. A stored API key is never shown again: leave the field empty to keep
 it, as long as the base URL stays the same. **Off** names no model.
@@ -96,7 +100,10 @@ The vectors are made after each write, in the background. They and the searches 
 
 A project keeps the model that made its vectors. When you name another model, **Rebuild
 needed** lists the projects whose vectors another model made, with that model: their searches by
-meaning are refused until the setting names their model again.
+meaning are refused until the setting names their model again, or until you rebuild them.
+**Rebuild** lays the vectors of each listed project again for the model the setting names, then
+makes them in the background: a search finds a row once its vector is made. Save a changed
+setting before you rebuild. `cn runtime search rebuild <project>` does the same from a terminal.
 
 ## The Retention tab
 
@@ -166,4 +173,4 @@ lift it.
 - [Connectors, parameters and hosted files](connectors.md): the **Parameters** and **Files**
   tabs.
 - [The assistant](assistant.md): the **Assistant** tab.
-- [Data explorer and renderings](data.md): export and import the records of a project.
+- [Data explorer and files](data.md): export and import the records of a project.

@@ -37,7 +37,7 @@ export default function Features() {
                 </div>)}
             </div>
         </nav>
-        <main className="mx-auto w-full max-w-4xl min-w-0 px-5 py-8 sm:px-8 lg:py-12">
+        <main className={`mx-auto w-full min-w-0 px-5 py-8 sm:px-8 lg:py-12 ${feature?.wide ? 'max-w-7xl' : 'max-w-4xl'}`}>
             {feature
                 ? <FeaturePage key={feature.path} feature={feature} needsConnector={needsConnector(feature)} />
                 : <Home query={query} setQuery={setQuery} found={found} needsConnector={needsConnector} />}

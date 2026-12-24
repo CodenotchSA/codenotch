@@ -1,9 +1,10 @@
 # Build a React app
 
 An app talks to its project through the `@codenotch/react` package: it starts processes and
-waits for their result, reads tables and document stores, follows live streams, receives push
-notifications, knows who is signed in, reads the parameters the project shows to its apps, and
-switches language and theme. This page shows each of these with a working example.
+waits for their result, reads tables and document stores and follows their changes, exchanges
+live messages, receives push notifications, knows who is signed in, reads the parameters the
+project shows to its apps, and switches language and theme. This page shows each of these with
+a working example.
 
 ## Before you begin
 
@@ -79,9 +80,8 @@ stays on the runtime.
 - **The process decides who may start it**, with its `auth`. A visitor it refuses gets a
   result with `isError` and `status` `403`, or `401` when not signed in, and an `errorMessage`
   such as `Failed to start process: 403 Forbidden: The caller is not allowed to start this
-  process`. A process without `auth` refuses every visitor, except, on a development runtime,
-  an internal user who holds the project's `Dev` role: give `auth` to every process an app
-  starts.
+  process`. A process without `auth` refuses every visitor: give `auth` to every process an
+  app starts.
 - **`startProcess` waits 30 seconds by default.** A third argument changes it, in
   milliseconds: `cn.startProcess(submitExpense, input, { timeout: 60000 })`. When the wait
   ends first, the result has `isError`, a running `state` such as `EXECUTING`, and the
@@ -195,12 +195,73 @@ document type, `export type IPreferences = InferDocument<typeof Preferences>`. T
 access policy decides what the visitor may read; a refused read throws a
 `ClientDocumentError`, whose `status` is `403` or `404`.
 
+## Follow the changes of a table
+
+A list on a page grows old as soon as someone else changes a record. `cn.subscribe` tells the
+page of each change, so it can read its data again. There is no process to write, but the table
+must announce its changes: declare it with `signals: true`, see [React to data
+changes](../data/change-signals.md#turn-on-change-signals). This list stays up to date whoever
+changes an expense:
+
+```tsx
+// apps/components/live-expenses.tsx
+import React, { useEffect, useState } from 'react';
+import { useCodenotch } from '@codenotch/react';
+import { clientDbContext } from '../../generated/db-client-context';
+import type { IExpense } from '../../tables/expense.table';
+
+export function LiveExpenses() {
+    const cn = useCodenotch(clientDbContext);
+    const [expenses, setExpenses] = useState<IExpense[]>([]);
+
+    useEffect(() => {
+        const refresh = () => {
+            cn.tables.Expense
+                .sort((expense) => expense.SubmittedAt, 'DESC')
+                .take(20)
+                .run()
+                .then(setExpenses);
+        };
+        const live = cn.subscribe([cn.tables.Expense]);
+        live.on('ready', refresh);
+        live.on('change', refresh);
+        return () => live.leave();
+    }, [cn]);
+
+    return <ul>
+        {expenses.map((expense) => <li key={expense.Id}>{expense.Description}: {expense.Status}</li>)}
+    </ul>;
+}
+```
+
+- **Follow a table, a document store or one record**: `cn.tables.Expense`,
+  `cn.doc(Preferences)`, or `{ of: cn.tables.Expense, id }`. The list takes 1 to 20 of them. A
+  query, such as `cn.tables.Expense.filter(…)`, cannot be followed.
+- **The access policy decides**, as for a read. A visitor who reads only the rows granted to
+  them hears of those rows alone. See [Who may follow the
+  changes](../data/change-signals.md#follow-the-changes-from-an-app).
+- **A change says which record changed, never what it holds.** The handler receives
+  `{ table, id, op, fields }`, with `document` in place of `table` for a document: read the
+  record again to see it.
+- **Load your data in `ready`.** It comes when the page starts to follow the changes, and again
+  after each reconnection. Nothing is kept for a page while it is disconnected.
+- **`refused` comes when one of the sources is refused**, with a `status`, a `code` and a
+  `message`. Nothing is followed then, and the page does not try again.
+- **Call `leave()`** when the component goes away, as the effect above does.
+
+## Exchange live messages
+
+`cn.room` joins a room, where the pages of the app and the processes of the project write to
+each other live: who has the page open, what a colleague is writing, how far a task has got.
+[Exchange live messages in a room](rooms.md) shows both sides.
+
 ## Follow a live stream
 
 A route of the project can answer with a live stream: of your signals, or of the changes of a
-table. [Stream live updates](../project-api/streaming.md) shows the process behind such a
-route. `cn.follow` opens the stream from the page and calls a handler for each event. This list
-reloads when an expense is submitted or decided, through the route `/updates`:
+table when a rule of your own decides who follows them. [Stream live
+updates](../project-api/streaming.md) shows the process behind such a route. `cn.follow` opens
+the stream from the page and calls a handler for each event. This list reloads when an expense
+is submitted or decided, through the route `/updates`:
 
 ```tsx
 // apps/components/expense-feed.tsx
@@ -277,7 +338,9 @@ export function Greeting() {
 The user has an `id`, the one `ctx.user.id` gives your processes, and a `firstName`,
 `lastName`, `email`, `lang`, their `roles` on this project and their `groups`: `Internal` or
 `External`. For a visitor who is not signed in, `getLoggedUser()` gives `undefined` and
-`cn.isUserLogged()` gives `false`.
+`cn.isUserLogged()` gives `false`. A suspended user is still signed in: `isUserLogged()` gives
+`true`, and `user.suspended` holds `{ reason }`, so a public page can tell them why everything
+else refuses them. It is `null` for anyone else.
 
 Use the user to adapt the page, never to protect anything: hiding a button does not stop a
 call. Who may open the app, start a process or read a table is declared on each of them. See
@@ -445,5 +508,6 @@ export default withCodenotch(LanguageBadge);
 ## Next steps
 
 - [Control who opens an app](access-and-sign-in.md): scopes, roles and the sign-in link.
+- [Exchange live messages in a room](rooms.md): let people work on a page together.
 - [Translate your project](translations.md): the texts of your apps in every language.
 - [React API reference](../../reference/react-api.md): everything `@codenotch/react` exports.

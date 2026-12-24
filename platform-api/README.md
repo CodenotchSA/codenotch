@@ -58,7 +58,7 @@ everywhere, with `401`.
 | Projects | `/project`, `/project/upload`, `/project/validate`, `/projects`, `/<name>/project/…` | `tenant:projects` | CI pipelines that deploy (see [Automate with CI](../build/ci.md)), the portal's **Projects** page |
 | Runs | `/<uri>/processes/<process-id>/instances`, `/instances/<id>` | `process:…:start`, then the instance token | Partner systems, apps. See [Follow a process run](following-runs.md) |
 | Data | `/cnql`, `/<uri>/cnql`, OData; `/<uri>/export/<datastore>?format=csv` or `json`, `/<uri>/export` for the result of a CNQL query | `table:…:read`, `document:…:read` | Reports, other systems. See [Query your data](../build/data/queries.md) |
-| Records | `/<name>/datasources/<datastore>/records/<id>`: read, write or delete one record; `/<name>/datasources/<datastore>/import`: write the records of a CSV or JSON file. For a portal Admin or Dev | `tenant:projects` | The portal's **Data explorer** |
+| Records | `/<name>/datasources/<datastore>/records/<id>`: read, write or delete one record; `/<name>/datasources/<datastore>/import`: write the records of a CSV or JSON file. For a portal Admin | `tenant:projects` | The portal's **Data explorer** |
 | Monitoring and signals | `/tenant/monitoring/…`, `/signals/<ref>` | `tenant:admin` | The portal's **Monitoring** page |
 | Users and roles | `/users`, `/users/<id>/roles/<project>`, `/invitations` | `tenant:users` | The portal's **Users** page and its **Invitations** |
 | API tokens | `/apiTokens` | `tenant:tokens` | The portal's **API tokens** page |
@@ -66,7 +66,7 @@ everywhere, with `401`.
 | Webhooks | `/webhooks` | `signal:…:subscribe` | The portal's **Webhooks** page |
 | Parameters and connectors | `/tenant/parameters`, `/<name>/project/parameters/<parameter>` | `tenant:integrations`, `tenant:projects` | The portal's **Connectors** page and the project's parameters |
 | Monetization | `/tenant/credits`, `/tenant/metering`, `/tenant/subscriptions`, `/tenant/monetization/…` | `tenant:admin`, `tenant:integrations` | The portal's **Monetization** page |
-| Administration | `/tenant/audit/…`, `/tenant/license`, `/tenant/configuration`, `/tenant/package-stores`, `/tenant/search`, `/tenant/retention`, `/renderings` | `tenant:admin` | The portal's **Audit trail**, **Configuration** and **Renderings** pages |
+| Administration | `/tenant/audit/…`, `/tenant/license`, `/tenant/configuration`, `/tenant/package-stores`, `/tenant/search`, `/tenant/retention`, `/files` | `tenant:admin` | The portal's **Audit trail**, **Configuration** and **Files** pages |
 | AI agents | `/mcp` | `tenant:admin` | Coding agents. See [The MCP endpoint](mcp.md) |
 
 ## Conventions

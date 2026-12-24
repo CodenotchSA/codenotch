@@ -86,12 +86,13 @@ Decimals always travel as text, so an amount never loses a cent: write `'40.00'`
 | --- | --- |
 | `.nullable()` | The column accepts `null` |
 | `.unique()` | No two rows may hold the same value |
+| `.index()` | The database finds and sorts the rows by this column faster. Not on `p.text()`. See [Indexes](#indexes) |
 | `.default(value)` | The value the database gives the column when a new row leaves it out. Never `null`. On an enum column, one of its values |
 | `.defaultNow()` | On a date or date-time column: the current time as the default |
 | `.defaultUuid()` | On a UUID column: a new UUID as the default |
 | `.maxLength(n)` | On `p.string()`: at most `n` characters |
 | `.lazy()` | A query without `select` leaves the column out. A `select` that names it reads it |
-| `.searchable({ language, meaning })` | On `p.string()` and `p.text()`: the column is searched by its words, and by its meaning with `meaning: true`. See [Search text by words and by meaning](text-search.md) |
+| `.searchable({ language, meaning })` | On `p.string()` and `p.text()`: the column is searched by its words, and by its meaning with `meaning: true`. `languageFrom` in place of `language` serves rows in several languages. See [Search text by words and by meaning](text-search.md) |
 
 A write that creates a row may leave out a column that has a default: the row takes the
 default. [Read and write records](read-and-write.md) shows the rules.
@@ -169,9 +170,24 @@ export type IInvoice = InferEntity<typeof Invoice>;
 
 ## Indexes
 
-The runtime indexes the `Id` key, every `belongsTo` key column and every `.unique()` column. On
-PostgreSQL, it also indexes the words of each `.searchable()` column, and the vectors of each
-column searched by meaning. A declaration has no other index option.
+An index lets the database find or sort rows by a column without reading the whole table. Add
+`.index()` to the columns your queries filter or sort on:
+
+```ts
+DueDate: p.date().index(),
+```
+
+- **Some columns have an index already**: the `Id` key, every `belongsTo` key column and every
+  `.unique()` column. On PostgreSQL, so do the words of each `.searchable()` column and the
+  vectors of each column searched by meaning.
+- **An index covers one column**, and makes each write to the table a little slower: index the
+  columns your queries use, not all of them.
+- **On a `p.string()`, set a `.maxLength(n)`** of a few hundred characters at most. A database
+  limits the size of an indexed value.
+- **A `p.text()` takes no `.index()`**: the compile refuses it. To search its words, declare it
+  [`.searchable()`](text-search.md).
+- **Add or remove an index at any time.** The next deployment creates or drops it, and no data
+  changes. On a large table, creating it takes time, and writes to the table may wait.
 
 ## Table options
 
@@ -183,6 +199,7 @@ Next to `name` and `properties`, `defineEntity()` takes:
 | `signals: true` | The table announces every change of a row. See [React to data changes](change-signals.md) |
 | `rls: false` | The table has no per-row grants. Its access policy may then not use `rls` |
 | `retention` | How long a row lives. See [How long rows live](#how-long-rows-live) |
+| `extensible: true` | Your processes add columns to the table while the app runs. See [Let users add columns to a table](custom-columns.md) |
 
 ## How long rows live
 

@@ -95,6 +95,31 @@ How the words are read depends on the database:
 
 Your local runtime keeps its data in SQLite: test a search on the database you deploy to.
 
+## Search rows in several languages
+
+When the rows of a table are not all in one language, keep the language of each row in a column,
+and name that column in `languageFrom`:
+
+```ts
+// tables/article.table.ts
+Language: p.enum(['en', 'fr', 'de', 'it']).nullable(),
+Body: p.text().searchable({ languageFrom: 'Language' }),
+```
+
+You search as before, with `Matches`, `Rank` and `Highlight`. On PostgreSQL, each row is read in
+its own language: `stocker` finds a French article holding `stockées`.
+
+- `languageFrom` replaces `language`: a column takes one or the other.
+- The column it names is a `p.enum()` of the language codes above.
+- **You say the language of each row** when you write it. The runtime does not detect it.
+- A row without a language is searched as written.
+- To search one language, filter on the column too:
+
+  ```ts
+  .filter(a => a.Language.Equal('fr'))
+  .filter(a => a.Body.Matches(input.search))
+  ```
+
 ## Search by meaning
 
 A column declared with `meaning: true` is also searched by meaning: `ending an agreement` finds
@@ -132,8 +157,10 @@ higher for a closer one. Sort by it, the closest first, with a limit.
 - **The search by meaning runs on PostgreSQL and on SQLite.** PostgreSQL needs its pgvector
   extension, 0.8.0 or later, and finds the closest rows through an index; without it, the
   deployment is refused with `CNQL065`. On PostgreSQL, a model's vectors hold at most 2,000
-  numbers. SQLite compares the search with every row: keep it for small tables. SQL Server,
-  MySQL and DuckDB refuse a column searched by meaning when you deploy (`CNQL043`).
+  numbers: for a Gemini model that makes longer ones, an administrator sets the size, see
+  [System and configuration](../../portal/configuration.md#the-search-tab). SQLite compares the
+  search with every row: keep it for small tables. SQL Server, MySQL and DuckDB refuse a column
+  searched by meaning when you deploy (`CNQL043`).
 - **No model, no deployment.** Until a model is named, a deployment with a column searched by
   meaning is refused:
 
@@ -143,7 +170,8 @@ higher for a closer one. Sort by it, the closest first, with a limit.
 
 - **A project keeps the model its vectors were made by.** When the setting names another model,
   the searches by meaning of the projects whose vectors the previous model made are refused, and
-  **Configuration → Search** lists those projects. Name the previous model again to search them:
+  **Configuration → Search** lists those projects. Rebuild their vectors there (**Rebuild**, or
+  `cn runtime search rebuild <project>`), or name the previous model again to search them:
 
   ```text
   The vectors of '<project>' were made by <model>, and the server searches with <other-model>: they need a rebuild (Configuration > Search).

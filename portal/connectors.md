@@ -167,4 +167,6 @@ serving it.
   files in a Git repository](../build/integrations/git-repositories.md) and [Ask a decision
   model](../build/integrations/decision-models.md): what a project does with the **HTTP API**,
   **Git repository** and **Decision model** connectors.
+- [Run a program of the runtime's machine through a connector](../build/integrations/commands.md):
+  what a **Command** connector lets a project run, and what its settings expose the machine to.
 - [The assistant](assistant.md): use an LLM connector for the portal's assistant.

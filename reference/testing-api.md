@@ -57,8 +57,8 @@ it caused have ended or are waiting.
 | `env.setParams(params)` | — | Sets values of the project's parameters for every run started after it in this test, whatever starts it: `env.start`, a timer, a signal or an event. Each call adds to the previous ones. The `params` of `env.start` apply on top, for that run, and a run keeps the values it started with |
 | `env.table(name)` | a [store handle](#table-and-document-store-handles) | A table of the project. With the generated types of your tables, the name and the rows are typed |
 | `env.doc(store)` | a [store handle](#table-and-document-store-handles) | A document store, by its name or by its `defineDocument()` declaration |
-| `env.reset()` | — | Empties what the tests share: every table and document store, the users, credits, meter usage, payments, subscriptions, user tasks and renderings, and what the [fakes](#connectors-a-test-does-not-mock) remember. The runs and their journals stay, and so do the mocks, the clock and the parameters of the test. Call it before the test starts anything |
-| `env.payment(binding?)`, `env.email(…)`, `env.sms(…)`, `env.chat(…)`, `env.objectStorage(…)`, `env.fileTransfer(…)`, `env.llm(…)`, `env.decision(…)`, `env.signingKey(…)`, `env.http(…)`, `env.git(…)` | a mock handle | The mock side of a connector. See [Mocks of connectors](#mocks-of-connectors) |
+| `env.reset()` | — | Empties what the tests share: every table and document store, the columns added to the [extensible tables](../build/data/custom-columns.md), the users, credits, meter usage, payments, subscriptions, user tasks and renderings, and what the [fakes](#connectors-a-test-does-not-mock) remember. The runs and their journals stay, and so do the mocks, the clock and the parameters of the test. Call it before the test starts anything |
+| `env.payment(binding?)`, `env.email(…)`, `env.sms(…)`, `env.chat(…)`, `env.objectStorage(…)`, `env.fileTransfer(…)`, `env.llm(…)`, `env.decision(…)`, `env.signingKey(…)`, `env.http(…)`, `env.git(…)`, `env.command(…)` | a mock handle | The mock side of a connector. See [Mocks of connectors](#mocks-of-connectors) |
 | `env.onFetch(url, fn)` | — | Answers the `ctx.fetch` calls to `url` with what `fn(request)` returns. See [HTTP calls](#http-calls) |
 | `env.allowFetch(url)` | — | Lets the `ctx.fetch` calls to `url` reach the network. See [HTTP calls](#http-calls) |
 | `env.mock(activity, fn)` | — | Replaces one of your activities for this test. See [Mocks of activities](#mocks-of-activities) |
@@ -75,7 +75,7 @@ it caused have ended or are waiting.
 
 | Option | What it is |
 | --- | --- |
-| `input` | The input of the run, checked against the input type the process declares. Default: `{}` |
+| `input` | The input of the run, checked against the input type the process declares. Default: `{}`. A `File` or a `Blob` under a key the input declares as a `StoredFile`, or an array of them under a `StoredFile[]`, is uploaded the way a caller uploads it: the run receives a `StoredFile`, and the file goes when the run ends unless the run keeps it. A `File` keeps its name; a `Blob` is named `blob`. See [Receive files](../build/project-api/uploads.md) |
 | `user` | Who starts the run: a user `env.user` returned, an object of the fields of [Users](#users), `'system'` for the system user, or `'anonymous'` for a caller without a credential. The process's `auth` is checked against it. Left out or `null`: the system user, who starts a process without `auth` and a `public` one |
 | `params` | Values of the project's parameters for this run, on top of the project's own and of `env.setParams` |
 | `request` | The HTTP request of a process with an `api` trigger. Such a process always starts as a request to its route: `ctx.request` carries it, and `run.response` is what its caller gets. `request` only gives it fields. On a process without an `api` trigger, `request` is refused |
@@ -154,6 +154,7 @@ A test has its own clock, and every run of the test lives on it, ephemeral or du
 | `activityCalls(step)` | a promise of an array | The arguments of each call of a step, in order: a built-in step such as `'userTask.create'` or `'render.template'`, or one of your activities, by its handle |
 | `sentSignals(pattern?)` | a promise of `{ ref, data }[]` | The signals the run sent. A `pattern` ending with `*` matches by prefix, such as `'expenses.*'`. A `*` anywhere else, as in `'user.*.typing'`, is refused with an error |
 | `sentEvents(eventId?)` | a promise of an array | The payloads of the events the run sent to its caller with `ctx.sendEvent` |
+| `sentRoomMessages(type?)` | a promise of `{ type, room, kind, payload }[]` | The messages the run sent to [rooms](../build/apps/rooms.md), in order: the name of the room's type, the id of the room, the name of the message and its content. `type` keeps the messages of one type of room |
 | `journal()` | a promise of an array of steps | The journal of the run, oldest first: each step with its input and its result |
 | `cancel(reason?)` | a promise | Cancels the run as the platform API does: its waits end with a `CancelledError`, its compensations run, and it ends `STOPPED` unless its code catches the cancellation. An ephemeral run and a refused start refuse it |
 
@@ -224,7 +225,8 @@ only when the test delivers it.
 
 ### Response
 
-`run.response` is what the HTTP caller of a process with an `api` trigger gets:
+`run.response` is what the HTTP caller of a process with an `api` or `room(…).join()` trigger
+gets:
 
 - what the process sent with `ctx.respond`;
 - else, once the run ended: `200` with its output, or the answer of its failure: the status of
@@ -246,7 +248,8 @@ The content comes under the key of its form:
 | `text` | A text answer |
 | `bytes` | A binary answer, as a `Uint8Array` |
 | `object` | For an object of a bucket sent as the answer: its `key`, its `binding`, `filename` and `download` |
-| `rendering` | For a rendering sent as the answer: its `renderingId`, `filename` and `download` |
+| `file` | For a stored file sent as the answer: its `fileId`, `filename` and `download` |
+| `room` | For a page let into a room: its `type`, the name of the room's type, and its `id` |
 | `signals` | For a stream of signals: the refs the caller follows |
 | `changes` | For a stream of changes: the table or document store the caller follows |
 
@@ -254,8 +257,8 @@ The content comes under the key of its form:
 
 | Member | What it does |
 | --- | --- |
-| `seed(rows)` | Empties the table and inserts the rows. A row may carry its `Id`. A column a row leaves out takes its default. Sends no change signal |
-| `rows()` | Every row. A document comes with its `Id` |
+| `seed(rows)` | Empties the table and inserts the rows. A row may carry its `Id`. A column a row leaves out takes its default. On an [extensible table](../build/data/custom-columns.md), a row may carry `custom`, the values of columns already added. Sends no change signal |
+| `rows()` | Every row. A document comes with its `Id`, a row of an extensible table with its `custom` |
 | `get(id)` | One row, or `null` |
 | `write(id, data, user?)` | Writes one row as `ctx.table(name).write` does: creates it when the id is new, updates the columns it names otherwise. On a table that sends change signals, the waiting runs continue and the change triggers start. `user` is who the write is recorded for |
 | `patch(id, ops, user?)` | Changes one row with JSON Patch operations, the same way |
@@ -290,6 +293,7 @@ connector you do not mock at all is the [fake](#connectors-a-test-does-not-mock)
 | `env.signingKey()` | `signJws(request)`, `sign(data)` returning the signature bytes, `publicKey()` |
 | `env.http()` | `fetch(request)`. `request` is an `HttpConnectorRequest`: the `path` under the connector's base URL, `method`, `headers`, `body` and `idempotencyKey`, without the credential. Return what an [`env.onFetch`](#http-calls) stub returns |
 | `env.git()` | `read(path, { ref, binary })`, `list(folder, { ref })`, `commit(request)`, `changes({ since, paths })`, `log(path, { limit, ref })`, `diff(from, to)` |
+| `env.command()` | `run(args, { stdin })`. `args` is the arguments the process passed, an empty array when it passed none. Return `exitCode`, `stdout` and `stderr`, all optional: `0`, and nothing printed. An object as `stdout` is printed as JSON |
 
 `options` carries the user a metered call is counted for, when the process gave one.
 
@@ -337,7 +341,7 @@ What a fake remembers does not pass from one test to the next.
 | `git` | A repository kept in memory, where commits, versions and `base` work |
 | `signingKey` | Signs with a key of its own |
 | `payment` | A test payment provider |
-| `llm`, `decision`, `http` | Refuses every call until the test mocks it |
+| `llm`, `decision`, `http`, `command` | Refuses every call until the test mocks it |
 | `database` | Refuses every query |
 
 Each fake offers every capability of its kind, so a connector's `requires` never stops the

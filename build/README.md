@@ -44,12 +44,12 @@ query them in TypeScript or CNQL, control who may read them, change them safely,
 when they change.
 
 **[Apps](apps/README.md).** The React apps of your project: build one with
-`@codenotch/react`, control who opens it, translate it, make it installable on a phone, and
-send push notifications.
+`@codenotch/react`, control who opens it, let people exchange live messages in a room,
+translate it, make it installable on a phone, and send push notifications.
 
 **[Your project's API](project-api/README.md).** Make processes HTTP endpoints with routes,
-shape their requests and responses, open them to other sites, stream live updates, and
-expose processes as tools to AI agents.
+shape their requests and responses, receive files, open them to other sites, stream live
+updates, and expose processes as tools to AI agents.
 
 **Parameters and connectors.** Declare the [parameters](integrations/parameters.md) each
 deployment provides, and the [connectors](integrations/README.md) that reach email, SMS,

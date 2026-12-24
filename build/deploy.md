@@ -27,6 +27,8 @@ new apps.
 - A permission the manifest declares, and that is not `optional`, must be granted to the
   installed project or accepted by the deployment, or the deployment is refused. See [Accept
   the project's permissions](#accept-the-projects-permissions).
+- The package must hold its files themselves: a symbolic link among them refuses the
+  deployment. A package that `cn` builds has none, but a folder you install from may.
 - The runs in progress keep the code they started with, unless their process says otherwise.
   See [Deploy new code to running processes](processes/versioning.md).
 - The database only grows on its own: new tables and columns. Renames and removals are
@@ -263,8 +265,8 @@ curl -X POST "https://<your-runtime>/project/upload" \
 
 A token accepts a permission only when its own scopes cover what the permission opens:
 `tenant:users:read` for `users.read`, `tenant:users:write` for the others. `POST /project`, the
-install from a package store or a Git repository, takes `acceptPermissions` in its JSON body: a
-list of names, or `["*"]`.
+install from a package store, takes `acceptPermissions` in its JSON body: a list of names, or
+`["*"]`.
 
 The runtime answers `202 Accepted` and deploys in the background. `GET /<name>/project`, with
 the same token, returns the state of the project: its `operation.status` is `IN_PROGRESS`,

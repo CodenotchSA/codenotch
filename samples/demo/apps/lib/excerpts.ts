@@ -123,6 +123,14 @@ export const EXCERPTS: Record<string, string> = {
   "required": false,
   "description": "For the Signing keys page. A private key you make with one command."
 }`,
+    'manifest.json#sorter': `
+{
+  "name": "sorter",
+  "type": "connector",
+  "kind": "command",
+  "required": false,
+  "description": "For the Programs page. The sort program of the system does: it prints the lines it reads, in order."
+}`,
     'apps/features.manifest.json#pwa': `
 "pwa": {
   "name": "Codenotch Demo",

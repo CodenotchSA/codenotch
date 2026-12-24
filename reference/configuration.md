@@ -51,6 +51,7 @@ file. For each of them the runtime looks, in this order, at:
 | `CODENOTCH_PROJECTS` | None | Projects installed at each start, as `<name>=local:<folder>` entries separated by `;`. `<folder>` holds a compiled project; a relative folder starts from the executable's folder. See [Run a development runtime](../operate/development-runtime.md#deploy-projects-at-startup) |
 | `START_URL` | `/portal` | The page a development runtime opens in the browser once ready, when the executable runs directly. Never in a container, never in production. Empty opens nothing |
 | `CODENOTCH_UPDATE_CHECK` | `on` | `off` stops the daily check for a newer release. See [Start, stop and update](../operate/maintenance.md#know-when-a-new-version-is-out) |
+| `PROCESS_REPLAY_CHECK` | `true` | On a development runtime, a run that took several steps in a row is replayed once before it waits or ends, and halts if the replay takes another path. `false` turns this check off. A production runtime never makes it, whatever the value. See [When a replay takes another path](../build/processes/durable-execution.md#when-a-replay-takes-another-path) |
 | `CODENOTCH_IN_CONTAINER` | Not set | `true` tells the runtime it runs in a container: it opens no browser, and warns when it runs in development mode. The container image sets it. A value other than `true` or `false` stops the startup |
 
 ## License
@@ -100,7 +101,7 @@ The runtime creates its database, named after `CODENOTCH_TENANT`, when it does n
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `AUTH_PROVIDER` | `dev` | Who signs people in: `dev`, the development login, refused in production; `oidc`, `keycloak` or `fusionauth`, refused on a development runtime. See [Sign-in and identity providers](../operate/authentication.md) |
-| `CODENOTCH_ADMIN_EMAIL` | None | While no user holds the portal's Admin role, the person who signs in with this email gets it, and Dev on a development runtime, and becomes an internal user. Once a user holds Admin, it grants nothing. See [The first administrator](../operate/authentication.md#the-first-administrator) |
+| `CODENOTCH_ADMIN_EMAIL` | None | While no user holds the portal's Admin role, the person who signs in with this email gets it and becomes an internal user. Once a user holds Admin, it grants nothing. See [The first administrator](../operate/authentication.md#the-first-administrator) |
 | `OIDC_AUTHORITY` | None | With `oidc`: the issuer address of the provider, such as `https://idp.example.com/realms/main`. Required |
 | `OIDC_CLIENT_ID` | None | With `oidc`: the client registered for Codenotch. Required |
 | `OIDC_CLIENT_SECRET` | None | The client's secret, for a client that has one. **file** |
@@ -121,7 +122,7 @@ The runtime creates its database, named after `CODENOTCH_TENANT`, when it does n
 | --- | --- | --- |
 | `MASTER_KEY` | Generated on a development runtime | The key that encrypts the secrets the runtime stores: 32 random bytes in base64, from `openssl rand -base64 32`. The same on every replica, for life. Required in production. A development runtime without one generates it and keeps it in its `data` folder. **file** |
 | `SECRET_REPOSITORY` | `sql` | Where the runtime stores those secrets: `sql`, the database, shared by every replica, or `file`, the `data` folder, for one runtime alone |
-| `JWT_CERTIFICATE_PATH` | None | The certificate that signs session tokens: a `.pfx` or `.p12` file, or a `.pem` file with the certificate and its private key. Without it, the runtime generates a key at each start and every session ends at a restart. Required in production |
+| `JWT_CERTIFICATE_PATH` | None | The certificate that signs session tokens: a `.pfx` or `.p12` file, or a `.pem` file with the certificate and its private key. Without it, a development runtime generates a key at its first start and keeps it in its `data` folder. Required in production |
 | `JWT_CERTIFICATE_PASSWORD` | None | The password of a `.pfx` or `.p12` certificate. **file** |
 | `CERTIFICATE_THUMBPRINT` | None | Instead of `JWT_CERTIFICATE_PATH`: the thumbprint of a certificate in the machine's certificate store that signs session tokens. `JWT_CERTIFICATE_PATH` wins when both are set |
 | `CERTIFICATE_PATH`, `CERTIFICATE_PASSWORD` | None | A certificate file, and its password, that the runtime imports into the certificate store at startup, for `CERTIFICATE_THUMBPRINT` to find. `CERTIFICATE_PASSWORD` is **file** |
@@ -150,6 +151,7 @@ files](../portal/connectors.md).
 | `RATE_LIMIT_API_PER_MINUTE` | `1200` | The same, on the query and record APIs |
 | `RATE_LIMIT_WEBHOOK_PER_MINUTE` | `600` | The same, on the webhooks connectors receive |
 | `SIGNAL_STREAM_MAX_CONNECTIONS` | `5000` | The most event streams one replica keeps open, all clients together. Above it, a new stream is answered `503` |
+| `UPLOAD_MAX_MB` | `25` | The most the files of one request may weigh together, in whole megabytes, from `1` to `2000`. Above it, the request is answered `413`. See [Receive files](../build/project-api/uploads.md) |
 
 A request over a limit is answered `429`, with a `Retry-After` header that gives the seconds to
 wait. An overloaded runtime also refuses new runs, with `503`, and no variable changes that:
@@ -172,7 +174,8 @@ it: see [Retention of project records](../operate/maintenance.md#retention-of-pr
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `TELEMETRY_HANDLER` | `console` | `console`, the logs to the console; `otlp`, logs, metrics and traces to `OTLP_ENDPOINT`; or `none` |
+| `TELEMETRY_HANDLER` | `builtin` in development, `console` in production | `builtin`, the logs to the console and the recent logs and metrics to the portal's **Telemetry** page; `console`, the logs to the console; `otlp`, logs, metrics and traces to `OTLP_ENDPOINT`; or `none` |
+| `TELEMETRY_BUILTIN_MEMORY_MB` | `32` | With `builtin`: how many megabytes of log lines the runtime keeps, from `1` to `1024`. The oldest lines go first |
 | `OTLP_ENDPOINT` | None | With `otlp`: the base address of the collector or service. The runtime sends over HTTP with protobuf, to `/v1/logs`, `/v1/metrics` and `/v1/traces` under it |
 | `OTLP_HEADERS` | None | Headers sent with the telemetry, as `name=value` pairs separated by commas |
 | `TELEMETRY_UI_URL` | None | The address of your dashboards, linked from the portal's **System** page |

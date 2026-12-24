@@ -1,8 +1,9 @@
 # Start a process: triggers
 
-A trigger says what starts a process: an HTTP request, an AI agent's tool call, a signal, a
-schedule, a deployment, an event of the platform, or a start by its id. This page lists every
-trigger, shows how to declare one or several, and explains who may start a process.
+A trigger says what starts a process: an HTTP request, an AI agent's tool call, a page that
+joins a room, a signal, a schedule, a deployment, an event of the platform, or a start by its
+id. This page lists every trigger, shows how to declare one or several, and explains who may
+start a process.
 
 ## Before you begin
 
@@ -17,6 +18,7 @@ Declare triggers with the `trigger` key of `process()`. Import the functions fro
 | --- | --- | --- |
 | `api.get(route)`, `api.post`, `api.put`, `api.delete` | An HTTP request matches the route, under `/<uri>/api/` | The path parameters, the query and the body, merged |
 | `mcp.tool(name, { description })` | An AI agent calls the tool | The tool's arguments |
+| `room(ExpenseRoom).join()` | A page asks to join a room of this type | `{ room }`, the id of the room |
 | `signal(ref)` | A signal named `ref`, or below it, is sent | The signal's payload |
 | `timer(schedule, options?)` | The schedule is due | A `TimerOccurrence` |
 | `install(options?)` | The project is deployed | An empty object, `{}` |
@@ -64,6 +66,12 @@ errors](../project-api/requests-and-responses.md) for what the caller gets.
 
 `mcp.tool('find_invoice', { description: '…' })` makes the process a tool of the project's
 MCP endpoint, for AI agents. See [Expose tools to AI agents](../project-api/agent-tools.md).
+
+## Rooms
+
+`room(ExpenseRoom).join()` makes the process decide who joins the rooms of a type, where the
+pages of your app exchange live messages. See [Exchange live messages in a
+room](../apps/rooms.md).
 
 ## Signals
 
@@ -232,7 +240,8 @@ export const recordPayment = process({
 ## Who may start a process
 
 `auth` names the people who may start a process: through its HTTP routes, through its agent
-tools, and by its id when it lists `call()`. The runtime checks it before your code runs.
+tools, by joining a room, and by its id when it lists `call()`. The runtime checks it before
+your code runs.
 
 | `scope` | Who may start the process |
 | --- | --- |
@@ -249,8 +258,8 @@ the process whatever it says, and so does `ctx.call` from a process of the same 
 call from another project checks it on the user the calling run carries: see [Call other
 processes](calling-processes.md#call-a-process-of-another-project).
 
-A process with an HTTP route or an agent tool must declare `auth`. The deployment refuses it
-otherwise:
+A process with an HTTP route, an agent tool or a `room(…).join()` trigger must declare `auth`.
+The deployment refuses it otherwise:
 
 ```text
 process 'RecordPayment': an api route is called by people and the process declares no auth — say who may call it, e.g. auth: { scope: 'internal' }
@@ -260,9 +269,9 @@ A process that no person starts, such as one a signal or a schedule starts, need
 `auth` names people only: a scope other than `public`, `external` or `internal` refuses the
 deployment.
 
-A process without `auth` is never started by a person in production: not by an administrator,
-not by an API token. On a development runtime, an internal user who holds the `Dev` role on the
-project may start one that lists `call()`, to try it.
+A process without `auth` is never started by a person: not by an administrator, not by an API
+token, on a development runtime as in production. To try one from the portal, give it an
+`auth` while you build it.
 
 A refused start answers `401` with `Authentication required` when the caller sent no valid
 credentials, and `403` with `The caller is not allowed to start this process` when the caller

@@ -1,7 +1,7 @@
 import { expect, expectResult, test } from './fixtures';
 
 // The chapter API and agents: routes, answers of every kind, webhooks, rate limits, live streams,
-// the API description, the tools for agents.
+// rooms, the API description, the tools for agents.
 
 test('a route answers its process, and refuses what does not fit its types', async ({ open }) => {
     const demo = await open('routes');
@@ -88,6 +88,31 @@ test('a live stream shows the signals of the contacts created', async ({ open })
     await demo.getByRole('button', { name: 'Create a contact' }).click();
     await expectResult(demo, demo.getByRole('listitem').first());
     await expect(demo.getByRole('listitem').first()).toContainText(/Ada|Grace|Alan|Margaret|Edsger/);
+});
+
+test('a room shows who is there, and carries a cheer between two pages and what a process sends', async ({ open, page, context }) => {
+    const demo = await open('rooms');
+    await expect(demo.getByRole('status')).toHaveText('1 at the counter');
+
+    // A second page joins the same room: each one sees the other
+    const second = await context.newPage();
+    await second.goto(page.url());
+    const other = second.getByRole('region', { name: 'Try it' });
+    await expect(other.getByRole('status')).toHaveText('2 at the counter');
+    await expect(demo.getByRole('status')).toHaveText('2 at the counter');
+
+    // A cheer goes from one page to the other, and not back to its sender
+    await other.getByRole('button', { name: 'Cheer the others' }).click();
+    await expect(demo.getByText(/👏 from/)).toBeVisible();
+    await expect(other.getByText(/👏 from/)).toHaveCount(0);
+
+    // What a process sends reaches everyone in the room
+    await demo.getByRole('button', { name: 'Serve a drink' }).click();
+    await expectResult(demo, demo.getByText(/is served$/));
+    await expect(other.getByText(/is served$/)).toBeVisible();
+
+    await second.close();
+    await expect(demo.getByRole('status')).toHaveText('1 at the counter');
 });
 
 test('the API description has an operation for each route', async ({ open }) => {

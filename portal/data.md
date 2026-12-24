@@ -1,9 +1,9 @@
-# Data explorer and renderings
+# Data explorer and files
 
 Two pages of the portal let you look at what your projects store. The **Data explorer** shows
 the records of their tables and document stores and the schema of their tables, and exports and
-imports records as files. **Renderings** lists the PDFs their processes produced, to preview,
-download or delete. This guide shows both.
+imports records as files. **Files** lists the files they store, the PDFs their processes
+produced and the files callers uploaded, to preview, download or delete. This guide shows both.
 
 ## Before you begin
 
@@ -20,7 +20,16 @@ that project, row by row.
 
 To read a project's data, give yourself one of its roles, such as `Manager`, on your own user
 page: see [Give or take roles](users.md#give-or-take-roles). The audit trail records the change.
-On a development runtime, a project's `Dev` role reads and writes every table of that project.
+
+The Data explorer says when a list is not the whole table:
+
+- **No access** marks a table or a document store that none of your roles on the project
+  reads. It opens on that fact and the roles that read it, instead of an empty list.
+- **Partial** marks one you read in part: the rows shared with you, when the policy gives
+  your role `rls`, or a cap on the rows a read answers. The list says which, above the rows.
+
+On a development runtime, an Admin sees every record anyway, and exports them all. The marks
+stay, and the list says it shows the records because the runtime is in development.
 
 ## Browse records
 
@@ -78,32 +87,48 @@ them, in two views:
   `HasMany`, follow the columns. Click the table a relation points to, to go to it.
 - **Map**: the tables and the relations that link them. Click a table to open it in the list.
 
-## Renderings
+## Files
 
-When a process renders a PDF, the runtime stores it, and **Renderings** lists it. Emails are sent,
+The **Files** page, under **Data**, lists the files the runtime stores for your projects: the
+PDFs their processes rendered, and the files callers uploaded to their routes. Emails are sent,
 not stored, so they are not there. Next to the title, the page counts them, such as **42
-generated**.
+stored**. It is not the **Files** tab of **Configuration**, which holds the files the runtime
+serves to everyone.
 
 | Column | What it shows |
 | --- | --- |
-| **File** | The file name the process gave, such as `expense-42.pdf` |
-| **Template** | The template it was rendered from |
-| **Project**, **User** | The project, and the user it was rendered for |
+| **File** | The file name the process gave, or the caller sent, such as `expense-42.pdf` |
+| **Source** | **Template** and its name for a rendered PDF, **Upload** for an uploaded file. **pending** marks an upload whose run is still under way and has not kept it |
+| **Project**, **User** | The project, and the user the file is about |
 | **Tags** | The tags the process gave it, such as `expense` |
-| **Size**, **Created** | Its size and when it was rendered |
+| **Size**, **Created** | Its size and when it was stored |
 
-Filter the list by **Project**, **User**, **Tag**, **Template**, or part of the **File name**,
-then click **Apply**; **Reset** clears the filters. **Preview** opens the document in a dialog;
+Filter the list by **Project**, **Source** (**Rendered** or **Uploaded**), **User**, **Tag**,
+**Template**, or part of the **File name**, then click **Apply**; **Reset** clears the filters.
+**Preview** opens the file in a dialog, when the portal can show it: a PDF, an image, text;
 **Download** there saves it.
 
-The runtime keeps every stored rendering until you delete it:
+**Share**, in the same dialog, makes a link to a kept file for someone without access to the
+portal, such as a customer:
 
-- **Delete**, on a row, deletes that rendering and its stored file.
-- **Delete matching** deletes the renderings the applied filters keep, with their files, or
-  every rendering when no filter is applied. Optionally, pick a **Created before** date. The
-  page says how many it deleted.
+1. Choose who opens it: **Anyone with the link**, or **One user**, found by name or email, who
+   must be signed in.
+2. Choose when it expires, in **Expires in**: from 1 day to 1 year.
+3. Click **Create link**, then **Copy**.
 
-To produce renderings, see [Render emails and PDFs](../build/renderings.md).
+The link is shown once and stored nowhere: the audit trail records that you shared the file, not
+the link. A link cannot be revoked; it works until it expires, unless the file is deleted.
+Processes share files too, with `ctx.files.share`: see [Receive
+files](../build/project-api/uploads.md#share-a-file).
+
+The runtime keeps a rendered PDF and a kept upload until a process or you delete it:
+
+- **Delete**, on a row, deletes that file.
+- **Delete matching** deletes the files the applied filters keep, or every file when no filter
+  is applied. Optionally, pick a **Created before** date. The page says how many it deleted.
+
+To produce files, see [Render emails and PDFs](../build/renderings.md) and [Receive
+files](../build/project-api/uploads.md).
 
 ## Next steps
 

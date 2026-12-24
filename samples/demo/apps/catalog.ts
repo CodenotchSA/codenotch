@@ -11,6 +11,7 @@ import { Chat } from './pages/Chat';
 import { Concurrency } from './pages/Concurrency';
 import { CrashRecovery } from './pages/CrashRecovery';
 import { Credits } from './pages/Credits';
+import { CustomFields } from './pages/CustomFields';
 import { DecisionModels } from './pages/DecisionModels';
 import { Documents } from './pages/Documents';
 import { DurableWait } from './pages/DurableWait';
@@ -34,10 +35,13 @@ import { Parallel } from './pages/Parallel';
 import { Parameters } from './pages/Parameters';
 import { Payments } from './pages/Payments';
 import { Pdfs } from './pages/Pdfs';
+import { PeopleChat } from './pages/PeopleChat';
+import { Programs } from './pages/Programs';
 import { Questions } from './pages/Questions';
 import { Race } from './pages/Race';
 import { RateLimit } from './pages/RateLimit';
 import { Relations } from './pages/Relations';
+import { Rooms } from './pages/Rooms';
 import { Routes } from './pages/Routes';
 import { Schedule } from './pages/Schedule';
 import { SearchByWords } from './pages/SearchByWords';
@@ -51,8 +55,12 @@ import { Transactions } from './pages/Transactions';
 import { Translations } from './pages/Translations';
 import { TypedQuery } from './pages/TypedQuery';
 import { Undo } from './pages/Undo';
+import { Uploads } from './pages/Uploads';
 import { Versions } from './pages/Versions';
+import { VideoCalls } from './pages/VideoCalls';
 import { Webhooks } from './pages/Webhooks';
+import { WebSearch } from './pages/WebSearch';
+import { Whiteboard } from './pages/Whiteboard';
 import { WhoMayStart } from './pages/WhoMayStart';
 
 export interface Feature {
@@ -69,6 +77,8 @@ export interface Feature {
     connector?: ConnectorParameter;
     /** The files the page shows, the first one open */
     files: string[];
+    /** The page takes more of the width of the window */
+    wide?: boolean;
     /** What there is to try */
     Demo: ComponentType;
 }
@@ -256,6 +266,15 @@ export const CHAPTERS: Chapter[] = [
                 Demo: BulkWrites,
             },
             {
+                path: 'custom-fields',
+                title: 'Fields added by users',
+                text: 'A table takes new columns while the app runs, and its rows are read, filtered and sorted by them. A column is removed with its values, and put back.',
+                tags: ['extensible', 'addColumn', 'columns', 'dropColumn', 'custom', 'custom fields', 'dynamic columns', 'user-defined', 'CRM', 'no deployment'],
+                process: 'AddField',
+                files: ['processes/shop-fields.process.ts', 'tables/regulars.ts'],
+                Demo: CustomFields,
+            },
+            {
                 path: 'documents',
                 title: 'Documents',
                 text: 'JSON documents are kept by id, and checked against the shape you declare.',
@@ -268,9 +287,9 @@ export const CHAPTERS: Chapter[] = [
                 path: 'changes',
                 title: 'Reactions to a change',
                 text: 'A row that changes starts a process, and refreshes the pages that show it.',
-                tags: ['table trigger', 'signals', 'streamChanges', 'waitChange', 'watch', 'event', 'real time', 'live', 'stock'],
+                tags: ['table trigger', 'signals', 'cn.subscribe', 'waitChange', 'watch', 'event', 'real time', 'live', 'stock'],
                 process: 'Restock',
-                files: ['processes/restock.process.ts', 'processes/product-changes.process.ts', 'processes/buy-product.process.ts', 'tables/products.ts'],
+                files: ['processes/restock.process.ts', 'apps/pages/Changes.tsx', 'processes/buy-product.process.ts', 'tables/products.ts'],
                 Demo: Changes,
             },
             {
@@ -330,6 +349,15 @@ export const CHAPTERS: Chapter[] = [
                 Demo: Answers,
             },
             {
+                path: 'uploads',
+                title: 'Uploads',
+                text: 'A route receives files, the process keeps the ones it wants, and shares one with a link.',
+                tags: ['StoredFile', 'ctx.files', 'upload', 'multipart/form-data', 'FormData', 'file', 'image', 'photo', 'keep', 'read', 'delete', 'share', 'link', 'expiry', '413', '415'],
+                process: 'UploadProductPhoto',
+                files: ['processes/product-photo.process.ts', 'tables/products.ts'],
+                Demo: Uploads,
+            },
+            {
                 path: 'webhooks',
                 title: 'Webhooks',
                 text: 'Another service calls a route, and its signature proves who sent the event.',
@@ -355,6 +383,15 @@ export const CHAPTERS: Chapter[] = [
                 process: 'ContactEvents',
                 files: ['processes/contact-events.process.ts'],
                 Demo: LiveStream,
+            },
+            {
+                path: 'rooms',
+                title: 'Rooms',
+                text: 'The pages of an app and the processes exchange typed messages live, and see who is there.',
+                tags: ['defineRoom', 'ctx.room', 'cn.room', 'presence', 'real time', 'collaboration', 'multiplayer', 'cursor', 'chat', 'WebSocket', 'relay'],
+                process: 'JoinCounter',
+                files: ['processes/counter.process.ts'],
+                Demo: Rooms,
             },
             {
                 path: 'api-description',
@@ -404,6 +441,34 @@ export const CHAPTERS: Chapter[] = [
                 process: 'ListTeam',
                 files: ['processes/list-team.process.ts', 'manifest.json#permissions'],
                 Demo: Team,
+            },
+            {
+                path: 'people-chat',
+                title: 'Chat between people',
+                text: 'The people signed in to an app see who is there, and write to everyone or to one of them.',
+                tags: ['defineRoom', 'cn.room', 'presence', 'full', 'online', 'instant messaging', 'direct message', 'private message', 'room', 'real time'],
+                process: 'JoinLounge',
+                files: ['apps/pages/PeopleChat.tsx', 'processes/lounge.process.ts'],
+                Demo: PeopleChat,
+            },
+            {
+                path: 'whiteboard',
+                title: 'Shared whiteboard',
+                text: 'Everyone draws and writes on the same board at once, and sees the pointers of the others.',
+                tags: ['collaboration', 'collaborative editing', 'cursor', 'pointer', 'presence', 'drawing', 'multiplayer', 'real time', 'defineRoom', 'cn.room', 'ctx.room', 'room'],
+                process: 'KeepShape',
+                files: ['apps/pages/Whiteboard.tsx', 'processes/whiteboard.process.ts', 'tables/shapes.ts'],
+                wide: true,
+                Demo: Whiteboard,
+            },
+            {
+                path: 'video-calls',
+                title: 'Video calls',
+                text: 'Two browsers find each other through a room, and the video goes straight from one to the other.',
+                tags: ['WebRTC', 'RTCPeerConnection', 'signaling', 'peer to peer', 'camera', 'webcam', 'video conference', 'call', 'cn.room', 'room'],
+                process: 'JoinCallLobby',
+                files: ['apps/pages/VideoCalls.tsx', 'processes/call-lobby.process.ts'],
+                Demo: VideoCalls,
             },
             {
                 path: 'notifications',
@@ -530,6 +595,16 @@ export const CHAPTERS: Chapter[] = [
                 Demo: LanguageModels,
             },
             {
+                path: 'web-search',
+                title: 'Web search',
+                text: 'A model searches the web before it answers, and names the pages it read.',
+                tags: ['ctx.llm', 'connector', 'AI', 'LLM', 'webSearch', 'citations', 'sources', 'research', 'Claude', 'OpenAI', 'hosted tools'],
+                process: 'SearchTheWeb',
+                files: ['processes/search-the-web.process.ts', 'manifest.json#reader'],
+                connector: 'reader',
+                Demo: WebSearch,
+            },
+            {
                 path: 'decision-models',
                 title: 'Decision models',
                 text: 'A model answers questions with numbers, and the process decides.',
@@ -598,6 +673,16 @@ export const CHAPTERS: Chapter[] = [
                 files: ['processes/issue-pass.process.ts', 'manifest.json#passKey'],
                 connector: 'passKey',
                 Demo: SigningKeys,
+            },
+            {
+                path: 'programs',
+                title: 'Programs of the host',
+                text: 'A process runs a program installed on the machine of the host, and reads what it prints.',
+                tags: ['ctx.command', 'connector', 'executable', 'command line', 'CLI', 'tool', 'script', 'arguments', 'stdin', 'exit code'],
+                process: 'SortProducts',
+                files: ['processes/sort-products.process.ts', 'manifest.json#sorter'],
+                connector: 'sorter',
+                Demo: Programs,
             },
             {
                 path: 'external-database',

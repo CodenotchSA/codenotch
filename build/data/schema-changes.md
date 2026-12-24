@@ -26,7 +26,7 @@ the deployment fails with the reasons, and the version already installed keeps r
 
 | The change | Examples | What the deployment does |
 | --- | --- | --- |
-| Adds | A new table; a new column that is nullable or has a default; a longer text; a bigger number type; a column made nullable; a new or changed default | Applies it |
+| Adds | A new table; a new column that is nullable or has a default; a longer text; a bigger number type; a column made nullable; a new or changed default; an index added or removed | Applies it |
 | Depends on the rows | A column made unique; a new relation | Applies it, or fails when the existing rows break the new rule, such as two equal values in a unique column |
 | Needs a value for existing rows | A new required column without a default; a column made required | Refuses it (`CNQL047`), unless you give a default to the new column, or record a `Narrowed` entry for the column made required |
 | Can lose data | A dropped table or column; a smaller type; a type that cannot hold every old value | Refuses it, unless the schema history records it (`CNQL045`) and the deployment allows destructive changes (`CNQL046`) |
@@ -82,11 +82,13 @@ cn project history rename Customer FullName --to Name
 cn project history drop Customer Fax --note "nobody sends faxes"
 cn project history narrow Customer Country
 cn project history recreate Customer Fax
+cn project history drop-extension Contact
 cn project history
 cn project history check
 ```
 
-- `drop` and `narrow` ask you to confirm, since data is lost. `--yes` skips the question.
+- `drop`, `narrow` and `drop-extension` ask you to confirm, since data is lost. `--yes` skips
+  the question.
 - `cn project history`, alone, lists the entries.
 - `check` compares your declarations with the schema deployed on the runtime, and names every
   table or column removed, and every change of type, that no entry covers, with the command that
@@ -128,6 +130,11 @@ entry and destructive changes allowed:
 | `p.string().maxLength(200)` to `.maxLength(50)` | `Narrowed`, destructive changes allowed |
 | `p.decimal(10, 2)` to `p.decimal(8, 2)` | `Narrowed`, destructive changes allowed |
 | `p.string()` to `p.int()` | `Narrowed`, destructive changes allowed |
+
+**Make a table no longer extensible.** Remove `extensible: true`, record it with
+`cn project history drop-extension`, and deploy with destructive changes allowed. The columns
+the app added and their values are deleted: see [Let users add columns to a
+table](custom-columns.md).
 
 **Use a dropped name again.** Record it with `cn project history recreate`, so that the runtime
 creates a new, empty table or column instead of bringing the old one back.
@@ -224,9 +231,9 @@ shows.
 
 Drop it, even when your declarations call for an index on the same columns: Codenotch keeps only
 the indexes it created, and creates its own once the index added by hand is gone. It indexes
-each column you declare `.unique()` and the key column of each relation and, on PostgreSQL, the
-words of each column you declare `.searchable()` and the vectors of each column searched by
-meaning.
+each column you declare `.unique()` or `.index()` and the key column of each relation and, on
+PostgreSQL, the words of each column you declare `.searchable()` and the vectors of each column
+searched by meaning.
 
 A full-text index made by hand on PostgreSQL, such as a GIN index over `to_tsvector(…)`, is an
 index added by hand too: drop it, and declare the column `.searchable()` to have Codenotch make

@@ -1,9 +1,10 @@
 # Logs, metrics and traces
 
-The runtime reports what it does as logs, metrics and traces. By default it writes its logs to
-its console; pointed at an OpenTelemetry collector or service, it sends all three there. This
-page configures where telemetry goes, the monitoring stack of the Compose stack, the log
-level, and how much of your data reaches the logs.
+The runtime reports what it does as logs, metrics and traces. A development runtime keeps its
+recent logs and metrics for the portal, and a production runtime writes its logs to its
+console. Pointed at an OpenTelemetry collector or service, a runtime sends all three there.
+This page configures where telemetry goes, the portal's **Telemetry** page, the monitoring
+stack of the Compose stack, the log level, and how much of your data reaches the logs.
 
 ## Before you begin
 
@@ -17,16 +18,55 @@ level, and how much of your data reaches the logs.
 
 | `TELEMETRY_HANDLER` | What the runtime does |
 | --- | --- |
-| `console` (default) | Writes its logs to its console. Metrics and traces stay inside |
+| `builtin` | Writes its logs to its console, and keeps its recent logs and metrics for the portal's **Telemetry** page. The default of a development runtime |
+| `console` | Writes its logs to its console. Metrics and traces stay inside. The default of a production runtime |
 | `otlp` | Sends logs, metrics and traces to `OTLP_ENDPOINT`, with the OpenTelemetry protocol (OTLP) |
 | `none` | Sends no telemetry |
 
 Any other value stops the startup: `Unknown TELEMETRY_HANDLER 'otel'. Expected one of:
-console, otlp, none.`
+console, builtin, otlp, none.`
 
 With `otlp`, every log line, metric and trace carries the service name `codenotch`, the
 runtime's version, the `tenant` and the `node`, the name of the machine or pod, so that you
 can tell runtimes and replicas apart.
+
+## Read the logs and metrics in the portal
+
+A development runtime keeps its recent logs and metrics in memory and shows them in the
+portal, with nothing to set up: you read what a run logged, and the error behind a failure,
+without a console to scroll or a monitoring stack to start. A production runtime does the same
+with `TELEMETRY_HANDLER=builtin`.
+
+Open **Telemetry**, under **Observe** in the sidebar. Only administrators see it.
+
+- **Logs** shows the lines as they come, newest first. They refresh every 2 seconds while
+  **Live** is on; click it to pause them. Choose a project, a level such as **Warnings and
+  errors**, or type in **Search the lines**. Click a process name to keep only its lines, and
+  the run id of a line to open its run. **Stack trace** unfolds the error of a line, and
+  **Data** shows the values the line carries. **Load older lines** goes back in time and pauses
+  the feed.
+- **Metrics** shows the last hour, a point every 10 seconds: CPU, memory, the thread pool's
+  threads and queue, open HTTP connections, exceptions, the warnings and errors logged, the
+  dispatches of waiting runs, and the new runs refused because the runtime is overloaded. Point
+  at a chart, or use the arrow keys on it, to read the values of one moment. **Table** lists
+  them.
+
+The page of a run shows the lines that run logged, under its journal: see [Monitor process
+runs](../portal/monitoring.md#the-run-page).
+
+The runtime keeps:
+
+- The same lines as its console, at the same [log level](#change-the-log-level), with the same
+  values masked. A process line keeps its level: a `ctx.log.debug` line shows only at the
+  `debug` level.
+- Up to `TELEMETRY_BUILTIN_MEMORY_MB` megabytes of lines, 32 by default, which hold about
+  20,000 ordinary lines. The oldest go first, and the page says "Older lines are no longer
+  kept."
+- One hour of metrics.
+
+It keeps them in memory, until it restarts. On a runtime of several nodes, each node keeps its
+own and the page shows the node that answered: send the telemetry to an OTLP service instead.
+The page has no traces, no dashboards and no alerts.
 
 ## Send telemetry to an OTLP service
 

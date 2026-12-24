@@ -5,6 +5,7 @@ import { Accounts, Entries } from '../tables/accounts';
 import { Articles } from '../tables/articles';
 import { OrderLines, Orders } from '../tables/orders';
 import { Products } from '../tables/products';
+import { Regulars } from '../tables/regulars';
 import { Suppliers } from '../tables/suppliers';
 
 export const seedCoffeeShop = process<Record<string, never>, void>({
@@ -21,6 +22,7 @@ export const seedCoffeeShop = process<Record<string, never>, void>({
             ...shop.ARTICLES.map(({ Id, ...article }) => data.write(Articles).upsert(Id, article)),
             ...shop.ORDERS.map(({ Id, ...order }) => data.write(Orders).upsert(Id, order)),
             ...shop.ACCOUNTS.map(({ Id, ...account }) => data.write(Accounts).upsert(Id, account)),
+            ...shop.REGULARS.map(({ Id, ...regular }) => data.write(Regulars).upsert(Id, regular)),
         ]).run();
 
         // Then the rows that point to them. write() creates or updates one row, in a write of its own

@@ -45,7 +45,7 @@ explains.
 
 ```json
 {
-    "app": { "name": "admin", "description": "Approve the expenses of your team" },
+    "app": { "name": "admin", "displayName": "Approvals", "description": "Approve the expenses of your team" },
     "html": { "title": "Expenses: approvals" },
     "auth": { "scope": "internal", "roles": ["Manager"] }
 }
@@ -53,15 +53,16 @@ explains.
 
 | Section | What it holds |
 | --- | --- |
-| `app` | `name`, the name of the app and the segment of its address; `description`, shown with the app on the portal's **Home** and on the project's page of the portal; `logoURL`, the icon of the browser tab |
+| `app` | `name`, the name of the app and the segment of its address; `displayName`, the name people read on the portal, which also titles the page and names the installed app when `html` and `pwa` give none; `description`, shown with the app on the portal's **Home** and on the project's page of the portal; `logoURL`, the icon of the browser tab |
 | `html` | The title and the meta tags of the page |
 | `auth` | Who may open the app. Without it, anyone may. See [Control who opens an app](access-and-sign-in.md) |
 | `pwa` | What makes the app installable. See [Make an app installable](installable-apps.md) |
 
 `app.name` is required. Two apps of a project cannot have the same name, and no app may be
-named `mcp` or `export`: the project answers these two segments itself, with its [MCP
-endpoint](../project-api/agent-tools.md) and with the export of its data. A deployment refuses
-such an app. Every key is described in the [manifest
+named `mcp`, `export`, `live` or `rooms`: the project answers these segments itself, with its
+[MCP endpoint](../project-api/agent-tools.md), the export of its data, and the [live
+updates](react.md#follow-the-changes-of-a-table) and the [rooms](rooms.md) of its pages. A
+deployment refuses such an app. Every key is described in the [manifest
 reference](../../reference/manifest.md#app-manifest).
 
 ## Where an app is served
@@ -158,4 +159,5 @@ project's `.codenotch/` folder.
 
 - [Build a React app](react.md): start processes, read tables, know who is signed in.
 - [Control who opens an app](access-and-sign-in.md): scopes, roles and sign-in.
+- [Exchange live messages in a room](rooms.md): let people work on a page together.
 - [Manifest reference](../../reference/manifest.md#app-manifest): every key of an app manifest.

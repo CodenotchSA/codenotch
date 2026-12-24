@@ -101,7 +101,9 @@ A request says who calls in one of three ways:
 - **A request without credentials** is anonymous and reaches the `public` routes only.
 
 A route that is not public answers `401` to a request without valid credentials, and `403`
-to a caller it identifies and refuses.
+to a caller it identifies and refuses. A suspended user, or an API token of one, reaches the
+`public` routes as an anonymous request, and any other route answers `403` with `Your account
+is suspended`, followed by the reason when there is one.
 
 ## The OpenAPI description
 
@@ -123,6 +125,7 @@ generator or an AI agent calls the right address. Anyone can read it, without cr
   input, and the rate limit of a route.
 - [Requests, responses and errors](requests-and-responses.md): headers, webhook signatures,
   answers in JSON, text or bytes, status codes and what a caller receives when a run fails.
+- [Receive files](uploads.md): routes that take uploads, and what a run does with the files.
 - [Call your API from another site](cors.md): pages on other domains.
 - [Stream live updates](streaming.md): push changes to a page instead of polling.
 - [Expose tools to AI agents](agent-tools.md): the project's own MCP endpoint.

@@ -13,8 +13,6 @@ const READERS = [
 export function AccessRights() {
     const cn = useCodenotch(clientDbContext);
     const [answers, setAnswers] = useState<Record<string, string>>({});
-    // A development runtime lets a Dev of the project read and write all its tables, whatever their policy
-    const devSeesAll = !cn.env.isProd && (cn.getLoggedUser()?.roles.includes('Dev') ?? false);
 
     // The page asks for the three tables alike: the host judges who is asking
     useEffect(() => {
@@ -27,10 +25,6 @@ export function AccessRights() {
 
     return <>
         <SignIn />
-        {devSeesAll && <p role="note" className="rounded-lg bg-accent-soft px-3 py-2 text-sm">
-            You are a Dev of this project on a development runtime: you read every table of it, whatever its policy says.
-            {' '}Sign in as someone else to see the policies at work. A production runtime applies them to a Dev too.
-        </p>}
         <Table columns={['Table', 'Who may read it', 'What you get']} rows={READERS.map(({ table, readers }) => [
             <span className="font-mono text-xs">{table}</span>,
             readers,

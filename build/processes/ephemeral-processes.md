@@ -59,15 +59,18 @@ route that many callers hit, such as a read, prefer an ephemeral process.
 
 It can read, write and query data with `ctx.table()`, `ctx.tables`, `ctx.data` and `ctx.docs`,
 call HTTP APIs with `ctx.fetch`, run activities, use connectors, answer with
-[`ctx.respond`](../project-api/requests-and-responses.md) or a [stream](../project-api/streaming.md),
-and send signals. Each write is saved at once, and stays when the run fails, unless it was
-made with [`undoOnFailure`](errors.md#undo-a-write-when-the-run-fails): those writes are undone,
-newest first. When the runtime stops during the run, every write stays. `ctx.sendSignal` is how
-an ephemeral process hands work over to a durable one, which starts on that signal.
+[`ctx.respond`](../project-api/requests-and-responses.md) or a
+[stream](../project-api/streaming.md), send signals, and send messages to a
+[room](../apps/rooms.md). Each write is saved at once, and stays when the run fails, unless it
+was made with [`undoOnFailure`](errors.md#undo-a-write-when-the-run-fails): those writes are
+undone, newest first. When the runtime stops during the run, every write stays.
+`ctx.sendSignal` is how an ephemeral process hands work over to a durable one, which starts on
+that signal.
 
-It starts only from an HTTP route, an [agent tool](../project-api/agent-tools.md) or [by its
-id](triggers.md#start-a-process-by-its-id), when it lists `call()`. Started by its id, it answers
-with its result directly, without a run to follow.
+It starts only from an HTTP route, an [agent tool](../project-api/agent-tools.md), a page that
+joins a [room](../apps/rooms.md), or [by its id](triggers.md#start-a-process-by-its-id), when
+it lists `call()`. Started by its id, it answers with its result directly, without a run to
+follow.
 
 ## What it cannot do
 
@@ -75,8 +78,8 @@ Everything that needs a journal is refused.
 
 **At deployment**, an ephemeral process cannot declare:
 
-- a trigger other than `api`, `mcp.tool` or `call()`:
-  `process 'GetInvoiceStatus' is ephemeral — its triggers must be api, call or mcp (a 'timer' trigger needs a durable process)`;
+- a trigger other than `api`, `mcp.tool`, `room(…).join()` or `call()`:
+  `process 'GetInvoiceStatus' is ephemeral — its triggers must be api, call, mcp or a room join (a 'timer' trigger needs a durable process)`;
 - `concurrency`: `process 'GetInvoiceStatus' is ephemeral — concurrency control needs the durable engine`;
 - `versioning`: `process 'GetInvoiceStatus' is ephemeral — it has no running instances to version, drop its versioning declaration`.
 

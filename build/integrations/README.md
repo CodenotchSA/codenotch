@@ -1,7 +1,8 @@
 # Connectors
 
 A connector connects your project to an external service: an email server, an SMS gateway, a
-team chat, a file store, a payment provider, an LLM, an HTTP API, a Git repository. Your
+team chat, a file store, a payment provider, an LLM, an HTTP API, a Git repository, or to a
+program installed on the runtime's machine. Your
 project declares which kinds of service it needs, and the administrator of each runtime chooses
 the services and holds their credentials. This page explains how connectors work, lists the
 kinds and their providers, and shows how a process sends emails, SMS and chat messages and
@@ -42,6 +43,7 @@ your code does not change, and the next call uses the new connection.
 | `signingKey` | Signs tokens and data with a private key | Private key in PEM form (`pem`), Mock signing key (`mock`, development runtimes only) | `ctx.signingKey()`, see [Sign with a private key](signing-keys.md) |
 | `http` | Calls an HTTP API whose address and credential the administrator keeps | HTTP API (`generic`) | `ctx.http()`, see [Call an HTTP API through a connector](http-apis.md) |
 | `git` | Reads and commits the files of a Git repository | Git repository (`generic`), Mock Git repository (`mock`, development runtimes only) | `ctx.git()`, see [Read and write files in a Git repository](git-repositories.md) |
+| `command` | Runs a program installed on the runtime's machine | Program on this host (`local`) | `ctx.command()`, see [Run a program of the runtime's machine through a connector](commands.md) |
 | `database` | Reads an external database | PostgreSQL (`postgresql`), SQL Server (`sqlserver`), SQLite (`sqlite`) | `ctx.query()`, see [Query an external database](external-databases.md) |
 
 `cn runtime params providers` lists the providers of a runtime with the settings each one
@@ -74,11 +76,14 @@ offer them:
 | `payment` | `webhookEvents` | Delivers payment events | Stripe, PayPal, Mock payment |
 | `llm` | `structuredOutput` | Answers in a JSON schema you give | Anthropic, OpenAI, Gemini |
 | `llm` | `imageInput`, `pdfInput` | Reads images, PDFs | All for images; Anthropic, OpenAI, Gemini for PDFs |
+| `llm` | `webSearch`, `webFetch`, `codeExecution` | Searches the web, reads web pages, runs code, for the model | Anthropic all three; OpenAI `webSearch`, `codeExecution`; Gemini `webFetch`, `codeExecution` |
+| `llm` | `reasoningEffort` | Takes how much the model reasons, as `effort` | Anthropic, OpenAI, Gemini |
 | `decision` | `imageInput` | Reads images | TypeSafe |
 | `database` | `schemaDiscovery` | Extracts the schema of the database | PostgreSQL, SQL Server, SQLite |
 
 A call that needs a capability the bound provider lacks fails with `<kind>.capabilityMissing`,
-such as `email.capabilityMissing`.
+such as `email.capabilityMissing`. A model call that asks for a tool its provider does not run
+fails with `llm.unsupportedTool`: see [Use an LLM](llm.md#let-the-model-search-the-web-or-run-code).
 
 ## Call a connector from a process
 
@@ -110,7 +115,8 @@ call, even in a run already started.
 A call that fails on a temporary error, such as a timeout or a service that is unavailable for
 a moment, is tried again, three times in all by default. Sending an email, an SMS or a chat
 message is the exception: it is tried once, because no messaging service detects duplicates
-and a second attempt could deliver the message twice. When a duplicate does no harm, pass a
+and a second attempt could deliver the message twice. Running a program through a `command`
+connector is tried once too. When a duplicate does no harm, pass a
 retry policy: `ctx.email().send(message, { retry: { attempts: 3, backoff: 'PT10S' } })`. A send
 is delivered at least once: a message that was being sent when the runtime stopped can be sent
 again when the run resumes, since the runtime cannot know whether the service received it.
@@ -137,8 +143,10 @@ export const sendShippingNotice = process({
 
 A message takes `to`, `cc` and `bcc` (one address or a list), `subject`, `text` and `html` (at
 least one of them), `replyTo`, `from` and `fromName` (to replace the entry's sender, which
-some providers refuse), and `attachments`. To write the message from a template and attach a
-PDF, see [Render emails and PDFs](../renderings.md).
+some providers refuse), and `attachments`. An attachment is `{ fileName, content }`, or a stored
+file: a PDF your process rendered or a file a caller uploaded, sent by reference. To write the
+message from a template and attach a PDF, see [Render emails and PDFs](../renderings.md); to
+receive files, see [Receive files](../project-api/uploads.md).
 
 ### Send an SMS
 
@@ -350,8 +358,8 @@ whether it works and why not. It sends nothing anyone can see.
 In your process tests, each connector parameter is bound to a test connector of its kind, which
 reaches no service: the messaging kinds record what they send, the storage kinds and `git` keep
 their files in memory, `signingKey` signs with a key of its own, `payment` is the Mock payment
-provider, a `database` refuses every query, and `llm`, `decision` and `http` refuse every call
-until the test mocks them. Replace a connector with a mock on its handle, such as
+provider, a `database` refuses every query, and `llm`, `decision`, `http` and `command` refuse
+every call until the test mocks them. Replace a connector with a mock on its handle, such as
 `env.email().mock({ send })`: the mock receives what the process sent. See [Test your
 processes](../testing.md).
 
@@ -377,6 +385,7 @@ to a tenant connector entry`.
 
 - [Use an LLM](llm.md), or [ask a decision model](decision-models.md).
 - [Call an HTTP API through a connector](http-apis.md).
+- [Run a program of the runtime's machine through a connector](commands.md).
 - [Take payments](../monetization/payments.md).
 - [Connectors, parameters and hosted files](../../portal/connectors.md): how an administrator
   registers and binds connectors.

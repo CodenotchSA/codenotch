@@ -13,14 +13,14 @@
         "test:playwright": "playwright test"
     },
     "dependencies": {
-        "@codenotch/orm": "1.2.4",
-        "@codenotch/react": "1.2.4",
+        "@codenotch/orm": "1.2.5",
+        "@codenotch/react": "1.2.5",
         "react": "^19.2.8",
         "react-dom": "^19.2.8"
     },
     "devDependencies": {
-        "@codenotch/process": "1.2.4",
-        "@codenotch/sdk": "1.2.4",
+        "@codenotch/process": "1.2.5",
+        "@codenotch/sdk": "1.2.5",
         "@jest/globals": "^30.5.0",
         "@playwright/test": "^1.63.0",
         "@types/node": "^20.19.34",

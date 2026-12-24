@@ -151,7 +151,7 @@ JSON carries every value whole.
 | `cn project users add <email>` | Gives roles on the project to the user of an email. Creates the user when no user has it, internal unless `--external`. Keeps the roles the user holds, so a setup script can run it again | `--roles <roles>`, comma separated; `--name "<first> <last>"` for a user it creates; `--external`; `--json` |
 | `cn project users remove <email>` | Takes roles on the project back from a user, all of them without `--roles`. The user stays on the runtime | `--roles <roles>`; `--json` |
 
-A role the manifest does not declare is refused, except `Admin` and `Dev`. See [Control who
+A role the manifest does not declare is refused, except `Admin`. See [Control who
 opens an app](../build/apps/access-and-sign-in.md#try-it-on-your-machine).
 
 ## Remove a project

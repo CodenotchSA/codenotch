@@ -80,6 +80,9 @@ and the query string over the body.
 - A query key given several times (`?tag=travel&tag=meal`) gives an array when the property is
   an array, such as `string[]`, and the values joined with a comma (`travel,meal`) otherwise.
 - The body is never converted: `"42"` where a number is declared is refused.
+- When the input type declares a file, a `StoredFile`, the body is `multipart/form-data`: each
+  file in a part named after its key, the other parts read like the query string. See [Receive
+  files](uploads.md).
 
 For example, this route lists the expenses of one status:
 
@@ -171,4 +174,5 @@ The route's operation in the [OpenAPI description](README.md#the-openapi-descrip
 ## Next steps
 
 - [Requests, responses and errors](requests-and-responses.md): what the run sends back.
+- [Receive files](uploads.md): routes that take uploads.
 - [Query your data](../data/queries.md): the filters you can write in a process.

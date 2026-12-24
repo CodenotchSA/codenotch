@@ -23,9 +23,8 @@ and roles of the portal itself:
 
 | Portal role | What it gives |
 | --- | --- |
-| **Admin** | Administers the runtime: every page of the portal. On a project, only the project's roles count |
+| **Admin** | Administers the runtime: every page of the portal, and the **Dev tools** on a development runtime. On a project, only the project's roles count |
 | **Manager** | Manages the users: **Home**, **Tasks**, **Users** and **My API tokens**. On a project, only the project's roles count |
-| **Dev** | On a development runtime only: the **Dev tools**. A production runtime does not show it, and it gives nothing there |
 
 A portal role and a project role of the same name are two roles: the portal role **Manager**
 gives nothing on a project, and a project's `Manager` role gives nothing on the portal.
@@ -34,17 +33,16 @@ The **Admin** role gives nothing on a project: what an administrator reads of a 
 and which of its processes they may run, depends on the roles they hold on that project, as for
 any internal user. To work with a project, give yourself one of its roles, on your own user
 page; the audit trail records it like any other change. On a development runtime,
-`admin@example.com` gets the project's `Admin` and `Dev` roles the first time a project is
-installed.
+`admin@example.com` gets the project's `Admin` role the first time a project is installed.
 
 The **Manager** role is for the person who manages your team's access without operating the
-runtime. A Manager creates, changes, invites and deletes users, and gives them roles on
+runtime. A Manager creates, changes, invites, suspends and deletes users, and gives them roles on
 projects, any role of any project, themselves included. The audit trail records it. The roles
 of the portal stay an administrator's:
 
 - A Manager gives no portal role: its switches are off for them.
-- A Manager does not change, invite or delete a user who holds a portal role. They still open
-  that user's page and give them roles on projects.
+- A Manager does not change, invite, suspend or delete a user who holds a portal role. They
+  still open that user's page and give them roles on projects.
 - A Manager does not see a user's last sign-in, and deletes ended invitations one at a time, on
   the user's page.
 
@@ -60,8 +58,9 @@ pending. **My profile** opens your own page, **Invitations** lists every invitat
 **Create user** adds one.
 
 A user's page shows their type, their email and phone, and, for an administrator, their last
-sign-in, or "Never signed in". Two badges can appear: **Invited**, when an invitation is
-pending, and **Not linked to the identity provider**, when the user has no account yet.
+sign-in, or "Never signed in". Badges mark what is unusual: **Invited**, when an invitation is
+pending, **Not linked to the identity provider**, when the user has no account yet, and
+**Suspended**, also shown in the list.
 
 ## Create a user
 
@@ -154,6 +153,31 @@ External users hold no role: the dialog leaves them aside and says how many.
 > in with that email gets the **Admin** role only while no user holds it. Once a user is an
 > administrator, the variable grants nothing: another administrator can take the role away from
 > the first one, and changing the variable makes no new administrator.
+
+## Suspend a user
+
+Suspend a user to block them without deleting them: they keep their account and their roles,
+and get everything back when you unsuspend them.
+
+1. Open the user's page and click **Suspend**.
+2. Optionally, type the **Reason shown to the user**, 500 characters at most.
+3. Click **Suspend**.
+
+The user's page shows the **Suspended** badge and the reason; **Change** edits the reason, and
+**Unsuspend** lifts the suspension.
+
+A suspended user stays signed in, but everything that needs a signed-in user refuses them: the
+portal, the apps and the routes of a project that are not public, the platform API, their API
+tokens. A page says "Your account is suspended", with the reason when there is one. Public
+pages and routes still open to them, as to a visitor, and the webhooks they registered stop
+delivering. The suspension applies at once on the runtime where you made it, and within a
+minute on the other nodes of a cluster.
+
+- An administrator suspends any user except an administrator. To suspend an administrator,
+  take away their **Admin** role first.
+- A Manager suspends a user who holds no portal role.
+
+The audit trail records `user.suspend` and `user.unsuspend`.
 
 ## Edit or delete a user
 

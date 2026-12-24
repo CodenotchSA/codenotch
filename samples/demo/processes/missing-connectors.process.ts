@@ -2,7 +2,7 @@ import { call, process } from '@codenotch/process';
 
 /** The connector parameters of the manifest. A page that needs one names it in apps/catalog.ts. */
 export const CONNECTOR_PARAMETERS = [
-    'crm', 'payments', 'recipes', 'bucket', 'mail', 'rates', 'reader', 'reviews', 'supplier', 'texts', 'team', 'passKey',
+    'crm', 'payments', 'recipes', 'bucket', 'mail', 'rates', 'reader', 'reviews', 'supplier', 'texts', 'team', 'passKey', 'sorter',
 ] as const;
 
 export type ConnectorParameter = typeof CONNECTOR_PARAMETERS[number];

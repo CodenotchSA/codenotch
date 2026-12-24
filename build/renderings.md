@@ -13,7 +13,7 @@ how to write, preview, render, send and serve your documents, and what PDF print
 - [Step 6 of the tutorial](../tutorials/send-an-email.md) walks through a complete example,
   with an email written in React with react-email.
 - The examples keep the invoice of an order in an `Order` table with the columns `CustomerId`
-  and `InvoiceRenderingId`. See [Declare a table](data/tables.md).
+  and `InvoiceFileId`. See [Declare a table](data/tables.md).
 
 ## Write a template
 
@@ -128,7 +128,7 @@ export const confirmOrder = process({
             total: input.total,
         }, { filename: `invoice-${input.number}.pdf`, user: input.email, tags: ['invoice'] });
 
-        await ctx.tables.Order.write(input.orderId, { InvoiceRenderingId: invoice.renderingId });
+        await ctx.tables.Order.write(input.orderId, { InvoiceFileId: invoice.fileId });
 
         const email = await ctx.render.email(orderConfirmation, { number: input.number, total: input.total });
         await email.send({ to: input.email, attachments: [invoice] });
@@ -142,9 +142,10 @@ export const confirmOrder = process({
   message over them, so a `subject` you pass wins, and sends it through the project's email
   connector. With several email connectors, name one: `email.send(message, { connector:
   'mailer' })`. Emails are sent, never stored.
-- **`ctx.render.pdf`** prints the document and stores it on the runtime. You get a reference,
-  `{ renderingId, filename, contentType, sizeBytes }`, never the bytes: pass it in `attachments`,
-  and the runtime attaches the stored file.
+- **`ctx.render.pdf`** prints the document and stores it on the runtime. You get a
+  `StoredFile`, `{ fileId, filename, contentType, sizeBytes }`, never the bytes: pass it in
+  `attachments`, and the runtime attaches the stored file. It is a stored file like an upload:
+  `ctx.files` reads it, relabels it or deletes it. See [Receive files](project-api/uploads.md#keep-a-file).
 - **The options of a PDF** describe the stored file: `filename`, `user` (who the document is
   about, such as the customer of an invoice) and `tags`, free labels such as `invoice`. The
   user and the tags let you find the document later. Always give a `filename`: without one, the
@@ -174,26 +175,29 @@ export const downloadInvoice = process({
     trigger: api.get('/orders/{id}/invoice'),
     run: async (ctx, input: { id: string }): Promise<void> => {
         const order = await ctx.tables.Order.require(input.id);
-        if (order.CustomerId !== ctx.user.id || order.InvoiceRenderingId === null) {
+        if (order.CustomerId !== ctx.user.id || order.InvoiceFileId === null) {
             throw new NotFoundError('No invoice for this order.');
         }
-        await ctx.respond(200, { rendering: { renderingId: order.InvoiceRenderingId }, download: true });
+        await ctx.respond(200, { file: order.InvoiceFileId, download: true });
     },
 });
 ```
 
-The body is `{ rendering }`; a `ctx.render.pdf` result works as the `rendering`. The runtime
-streams the stored bytes with their content type and their file name; they never pass through
-your process. `filename` gives the file another name, and `download: true` makes the browser
-save the file instead of showing it. Only the renderings of your own project can be served,
+The body is `{ file }`: a `ctx.render.pdf` result, or its `fileId`. The runtime streams the
+stored bytes with their content type and their file name; they never pass through your
+process. `filename` gives the file another name, and `download: true` makes the browser save
+the file instead of showing it. Only the files of your own project can be served,
 and your process decides who gets them: here, only the customer of the order. The other forms
 an answer can take are in [Requests, responses and
 errors](project-api/requests-and-responses.md#choose-the-format-of-the-answer).
 
+To send a link without writing a route, `ctx.files.share` makes one that expires, for anyone
+who holds it or for one user: see [Share a file](project-api/uploads.md#share-a-file).
+
 ## Find the stored PDFs
 
-The portal's **Renderings** page lists every stored PDF: filter by project, template, user, tag
-or file name, then preview or download it. From the terminal:
+The portal's **Files** page lists every stored PDF beside the uploaded files: filter by source,
+project, template, user, tag or file name, then preview or download it. From the terminal:
 
 ```bash
 cn project renderings --tag invoice
@@ -201,10 +205,11 @@ cn project rendering <id> -o .
 ```
 
 The first command lists the invoices of the project, newest first; the second downloads one
-under its own file name. `<id>` is the `renderingId`.
+under its own file name. `<id>` is the `fileId`.
 
-A stored PDF stays on the runtime until an administrator deletes it: on the **Renderings**
-page, one with **Delete**, or every PDF the filters take with **Delete matching**.
+A stored PDF stays on the runtime until a process deletes it with `ctx.files.delete`, or an
+administrator deletes it: on the **Files** page, one with **Delete**, or every file the filters
+take with **Delete matching**.
 
 ## What PDF printing needs
 
@@ -228,4 +233,4 @@ No PDF renderer is configured (set GOTENBERG_URL; development can instead use an
 - [Use an LLM](integrations/llm.md): have a model read the PDFs you render.
 - [Test your processes](testing.md): a rendering runs for real in a test; read what a run
   rendered with `run.activityCalls('render.template')`.
-- [Data explorer and renderings](../portal/data.md): the Renderings page of the portal.
+- [Data explorer and files](../portal/data.md): the Files page of the portal.

@@ -95,16 +95,17 @@ A runtime is in development mode unless `CODENOTCH_ENV` is `production`. In that
 
 | | What happens |
 | --- | --- |
-| **Sign-in** | The development login: no password. The sign-in page offers **admin@example.com**, an internal user with the portal's Admin and Dev roles, and **user@example.com**, an external user. Type any other email to sign in as that user; the runtime creates an external user when no user has it. Sign-ins have no rate limit, unless `RATE_LIMIT_AUTH_PER_MINUTE` sets one |
-| **Project roles** | The first time a project is installed, **admin@example.com** gets its `Admin` and `Dev` roles, and none of its other roles. So a process that asks for the `Admin` role accepts it at once |
+| **Sign-in** | The development login: no password. The sign-in page offers **admin@example.com**, an internal user with the portal's Admin role, and **user@example.com**, an external user. Type any other email to sign in as that user; the runtime creates an external user when no user has it. Sign-ins have no rate limit, unless `RATE_LIMIT_AUTH_PER_MINUTE` sets one |
+| **Project roles** | The first time a project is installed, **admin@example.com** gets its `Admin` role, and none of its other roles. So a process that asks for the `Admin` role accepts it at once |
 | **Links** | Without `CODENOTCH_PUBLIC_URL`, the addresses the runtime builds start with `http://127.0.0.1:<port>`: `ctx.project.baseUrl`, the links of user tasks, the portal it opens. Open the runtime at `127.0.0.1` too: a browser keeps the sign-in of `localhost` apart, and a link would ask you to sign in again |
 | **Database** | SQLite, in the `data` folder, named after the tenant: `dev` unless `CODENOTCH_TENANT` says otherwise |
 | **Files** | The `data` folder |
 | **Encryption key** | Generated at the first start and kept in the `data` folder |
-| **Sessions** | Last an hour. Signed with a key generated at each start: a restart signs everyone out, and the instance tokens of runs stop working |
+| **Sessions** | Last four hours: then you sign in again. Signed with a key generated at the first start and kept in the `data` folder, so sessions and the instance tokens of runs outlive a restart |
 | **Cross-origin calls** | Allowed from every site, with a warning at startup, until you list origins in `CODENOTCH_ALLOWED_ORIGINS` |
 | **PDFs** | Printed by Chrome, Edge or Chromium installed on the machine, or by Gotenberg when `GOTENBERG_URL` is set. The container has no browser: set `GOTENBERG_URL` to render PDFs there |
 | **Test providers** | A test payment provider, for trying payments without a real service, and a **Local folder (dev only)** object storage, which keeps its objects in the `data` folder |
+| **Project data** | A portal Admin reads every record of every table and document store, whatever the access policies grant their roles: in the Data explorer, which still marks what those roles read, with `cn project data` and `cn project query`, and through the MCP endpoint with an API token of theirs. Apps, the portal's assistant and the other API tokens get what the policies grant, as in production. See [Data](../portal/data.md) |
 | **Dev tools** | A portal page that resets the runtime, below |
 
 A development runtime signs people in with the development login only. With `AUTH_PROVIDER`
@@ -161,14 +162,14 @@ inside the container.
 
 ## Reset the runtime: Dev tools
 
-On a development runtime, a user with the portal's Dev role finds **Dev tools** in the portal.
+On a development runtime, a portal Admin finds **Dev tools** in the portal.
 Each reset asks for confirmation and cannot be undone:
 
 | Reset | Deletes | Keeps |
 | --- | --- | --- |
-| **Purge all projects** | Every project, with its package, tables, document stores, runs and their journals, parameter bindings and project secrets | User tasks, renderings, signals, credits, meters, payments and subscriptions; users; the configuration |
+| **Purge all projects** | Every project, with its package, tables, document stores, runs and their journals, parameter bindings and project secrets | User tasks, stored files (rendered PDFs and uploads), signals, credits, meters, payments and subscriptions; users; the configuration |
 | **Reset users** | Every user but `admin@example.com` and `user@example.com`, and every role, invitation and API token | The two development users, signed in as before |
-| **Reset all** | Both of the above, then runs, waits, signals, webhook deliveries, renderings, user tasks, push subscriptions, credits, meters, payments and subscriptions | The configuration (parameters, secrets, connectors, webhooks, hosted files, the license), and the audit trail, which records the reset |
+| **Reset all** | Both of the above, then runs, waits, signals, webhook deliveries, stored files, user tasks, push subscriptions, credits, meters, payments and subscriptions | The configuration (parameters, secrets, connectors, webhooks, hosted files, the license), and the audit trail, which records the reset |
 
 The projects of `CODENOTCH_PROJECTS` are installed again at the next start. A production
 runtime has no Dev tools.

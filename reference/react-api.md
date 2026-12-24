@@ -1,10 +1,10 @@
 # React API
 
 Everything the `@codenotch/react` package exports, in tables: the hook and the functions, the
-`cn` object, process results, live streams, web push, table queries, document stores, the
-signed-in user, the environment, the components and the types. How to use them is in [Build a
-React app](../build/apps/react.md). Your editor shows the same signatures from the package
-typings.
+`cn` object, process results, record changes, rooms, live streams, web push, table queries,
+document stores, the signed-in user, the environment, the components and the types. How to use
+them is in [Build a React app](../build/apps/react.md). Your editor shows the same signatures
+from the package typings.
 
 ## Functions
 
@@ -25,8 +25,10 @@ typings.
 
 | Member | Signature | What it does |
 | --- | --- | --- |
-| `startProcess` | `startProcess(process, input?, options?): Promise<IProcessResult<Out>>` | Starts a run of an imported process and waits for its end, 30 seconds by default: `options.timeout`, in milliseconds, changes it. Input and output are typed by the process. The process must declare no `trigger`, or list `call()`. See [Process results](#process-results) |
-| `startProcessFromId` | `startProcessFromId(id: string, input?, options?): Promise<IProcessResult>` | The same, by the id of the process. Untyped |
+| `startProcess` | `startProcess(process, input?, options?): Promise<IProcessResult<Out>>` | Starts a run of an imported process and waits for its end, 30 seconds by default: `options.timeout`, in milliseconds, changes it. Input and output are typed by the process. A `StoredFile` of the input takes a `Blob` or a `File`, such as one from an `<input type="file">`, and a `StoredFile[]` an array of them: the files are uploaded with the start. The process must declare no `trigger`, or list `call()`. See [Process results](#process-results) and [Receive files](../build/project-api/uploads.md) |
+| `startProcessFromId` | `startProcessFromId(id: string, input?, options?): Promise<IProcessResult>` | The same, by the id of the process. Untyped: a `Blob` at the top level of the input is uploaded as a file |
+| `subscribe` | `subscribe(sources: SubscriptionSource[]): ISubscription` | Follows the changes of tables, document stores or single records, 1 to 20 of them. See [Record changes](#record-changes) |
+| `room` | `room(type, id: string): IRoomHandle` | A room of a type declared with `defineRoom`, by its id. `join()` enters it. See [Rooms](#rooms) |
 | `follow` | `follow(route: string, handlers: IFollowHandlers): IDisposable` | Follows the live stream a route of the project answers with, and calls a handler for each event until `dispose()`. See [Live streams](#live-streams) |
 | `push` | `ICodenotchPush` | The web push of this browser: its subscription for the signed-in user, and the clicks on the notifications. See [Web push](#web-push) |
 | `tables` | one query per table | `cn.tables.<name>` starts a [query](#table-queries) on the table of that `name`. Filled only by `useCodenotch(clientDbContext)` |
@@ -34,7 +36,7 @@ typings.
 | `doc` | `doc(declaration)`, `doc(name: string)` | The [document store](#document-stores) of a `defineDocument` declaration, typed by it, or of a name |
 | `params` | one entry per parameter | `cn.params.<name>.getValue()` reads a `clientVisible` [parameter](#parameters), typed by the generated `client-params.d.ts` |
 | `getLoggedUser` | `getLoggedUser(): IUser \| undefined` | The [signed-in user](#the-signed-in-user), or `undefined` for a visitor who is not signed in |
-| `isUserLogged` | `isUserLogged(): boolean` | `true` when a user is signed in, `false` for a visitor who is not |
+| `isUserLogged` | `isUserLogged(): boolean` | `true` when a user is signed in, a suspended one included, `false` for a visitor who is not |
 | `getLanguages` | `getLanguages(): string[]` | The `languages` of the project's manifest |
 | `getLanguage` | `getLanguage(): string \| undefined` | The current language. It starts as the first language of the project |
 | `setLanguage` | `setLanguage(lang: string): void` | Changes the current language of the app and of every translation class. Components that use `useCodenotch` render again |
@@ -82,6 +84,64 @@ Only a network failure while starting the process makes them throw. The messages
 | `Process<In, Out>` | What an app imports from a process file: the process's `id` and the types of its input and output |
 | `ProcessInput<P>`, `ProcessOutput<P>` | The input and the output type of a process `P` |
 | `IStartProcessOptions` | The `options` of `startProcess` and `startProcessFromId`: `timeout`, how long to wait for the end of the run, in milliseconds, `30000` by default |
+
+## Record changes
+
+`cn.subscribe(sources)` follows the changes of records and returns an `ISubscription` at once. A
+source is `cn.tables.<name>`, `cn.docs.<name>` or `cn.doc(…)`, or one record of it,
+`{ of: cn.tables.Expense, id }`. The table or the document store must declare `signals: true`,
+and its access policy decides who may follow it. See [Follow the changes of a
+table](../build/apps/react.md#follow-the-changes-of-a-table).
+
+| Member | What it does |
+| --- | --- |
+| `on(name, handler)` | Calls `handler` at each event of that name. Returns the function that removes the handler |
+| `leave()` | Stops following for good |
+
+| Event | When | What the handler receives |
+| --- | --- | --- |
+| `ready` | The changes are followed: the first time, and after each reconnection. Load what the page shows | Nothing |
+| `change` | A record changed | An `IRecordChange`: `table` or `document`, the name of the table or the store; `id`, the id of the record, in lower case; `op`, `'created'`, `'updated'` or `'deleted'`; `fields`, the fields the change wrote, never their values |
+| `refused` | A source is refused. Nothing is followed, and the subscription is not tried again | An `ISubscriptionRefusal`: `status`, `code` and `message` |
+
+| `code` of a refusal | `status` | Means |
+| --- | --- | --- |
+| `live.source.refused` | `403` | The access policy does not let the visitor read this source |
+| `live.source.unknown` | `404` | The project has no such table or document store |
+| `live.source.silent` | `409` | The table or the document store does not declare `signals: true` |
+| `live.full` | `409` | The page would follow more than 20 sources and rooms |
+
+## Rooms
+
+`cn.room(type, id)` names a [room](../build/apps/rooms.md): `type` is a declaration made with
+`defineRoom`, imported from its process file, and `id` has 1 to 128 letters, digits, `.`, `_`,
+`:`, `~` and `-`. `join()` returns an `IJoinedRoom` at once:
+
+| Member | What it does |
+| --- | --- |
+| `on(name, handler)` | Calls `handler` at each event of that name. Returns the function that removes the handler |
+| `send(name, content, { to }?)` | Sends a message the type declares under `client` to every other member, or to the member whose id is `to`. A message sent before the page is in the room waits for it |
+| `members` | The members of the room, this page included: an array of `IRoomMember`. Empty when the type's `presence` is `'none'` or `'count'` |
+| `count` | How many members the room has. `undefined` when `presence` is `'none'` |
+| `leave()` | Leaves the room for good. A message still waiting is dropped |
+
+| Event | When | What the handler receives |
+| --- | --- | --- |
+| `ready` | The page is in the room: the first time, and after each reconnection | An `IRoomReady`: `member`, this page's own member, `members` and `count` |
+| `members` | Someone joined or left | The members now in the room, then the change: `{ op: 'join', member }`, `{ op: 'leave', member }`, or `{ count }` when `presence` is `'count'` |
+| `refused` | The page may not join. It is not tried again | An `IRoomRefusal`: the `status` and the `body` of the answer |
+| The name of a message | A page or a process sent it | Its content, then who sent it: the id of a member, `null` for a process, `undefined` when `presence` is `'none'` or `'count'` |
+
+An `IRoomMember` has an `id`, which changes when its page reconnects, and, when `presence` is
+`'full'` and the member is signed in, `user`, with the user's `id` and `name`.
+
+A join is refused with the status the join process answers, or with:
+
+| `status` | Means |
+| --- | --- |
+| `401`, `403` | The `auth` of the join process does not admit the visitor, or the process ended without accepting |
+| `404` | The project declares no such type of room |
+| `409` | The room has 200 members, or the page would follow more than 20 rooms and sources |
 
 ## Live streams
 
@@ -199,6 +259,7 @@ refuses throws a `ClientDocumentError`:
 | `lang` | `string` | The user's language |
 | `roles` | `string[]` | The roles the user holds on this project |
 | `groups` | `string[]` | `["Internal"]` or `["External"]` |
+| `suspended` | `{ reason: string \| null } \| null` | Set while the user is suspended, with the reason they were given; `null` otherwise. A suspended user opens public pages only |
 
 ## The environment: `cn.env`
 

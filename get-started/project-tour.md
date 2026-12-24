@@ -53,7 +53,7 @@ The `package.json` scripts call `cn` for you: `npm start` runs `cn project start
 | `uri` | The first segment of the project's addresses: `/hello/…`. Lowercase letters, digits and `-` |
 | `version` | The version of the project. `cn project bump` raises it |
 | `languages` | The languages of the project's apps and translations: `en`, or those of `cn project new --lang` |
-| `roles` | The roles your apps and processes can require, such as `Manager`. Every project also has `Dev` and `Admin`, added when it compiles: you do not declare them. They are roles on the project, not the portal roles **Admin**, **Dev** and **Manager**, which act on the runtime and give nothing on a project: see [Users, roles and invitations](../portal/users.md) |
+| `roles` | The roles your apps and processes can require, such as `Manager`. Every project also has `Admin`, added when it compiles: you do not declare it. It is a role on the project, not the portal roles **Admin** and **Manager**, which act on the runtime and give nothing on a project: see [Users, roles and invitations](../portal/users.md) |
 | `parameters` | The values each deployment provides: see [Parameters](../build/integrations/parameters.md) |
 | `permissions` | What the project needs from the tenant beyond its own data, such as reading its users. An administrator accepts them when the project is installed. Optional: a new project has none. See [Manage users from a process](../build/processes/users.md) |
 | `index` | The app the runtime serves at the root of the project, `/hello/` |

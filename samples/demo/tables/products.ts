@@ -15,6 +15,8 @@ export const Products = defineEntity({
         // An exact amount: a decimal is read and written as text, '4.50'
         Price: p.decimal(8, 2),
         Stock: p.int(),
+        // Its photo, a file the host keeps: UploadProductPhoto sets it
+        PhotoFileId: p.string().nullable(),
     },
 });
 

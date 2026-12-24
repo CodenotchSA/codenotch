@@ -14,7 +14,7 @@ says what the files hold, what rights each action takes, and its limits.
 ## Export a table or a store
 
 In the portal, the Data explorer has **Export CSV** and **Export JSON** on each table and
-document store: see [Data explorer and renderings](../../portal/data.md). Over HTTP,
+document store: see [Data explorer and files](../../portal/data.md). Over HTTP,
 `GET /<uri>/export/<datastore>?format=csv|json` exports a whole table or store, and
 `POST /<uri>/export` the rows of a [CNQL](../../reference/cnql.md) query: see [Platform
 API](../../platform-api/README.md). `<uri>` is the address the project answers under, and
@@ -57,7 +57,7 @@ from `?format=csv` or `?format=json`.
 
 Who may import:
 
-- An import is an action of a portal `Admin` or `Dev`.
+- An import is an action of a portal `Admin`.
 - The access policy of the datastore must let that person create, update and read its records,
   whatever the file holds.
 - Every import is recorded in the audit trail as `data.import`, with its caller, its target
@@ -114,6 +114,6 @@ imported whole, or not at all.
 
 ## Next steps
 
-- [Data explorer and renderings](../../portal/data.md): export and import from the portal.
+- [Data explorer and files](../../portal/data.md): export and import from the portal.
 - [Control who can read your data](access-policies.md): the rights an export and an import take.
 - [Audit trail](../../portal/audit-trail.md): find who exported or imported what.

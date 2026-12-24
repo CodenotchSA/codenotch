@@ -4,8 +4,8 @@ import manifest from '../manifest.json';
 import { CONNECTOR_PARAMETERS } from '../processes/missing-connectors.process';
 
 // Every connector is bound to a fake of its kind: a provider of payments that takes no money, a
-// repository, a bucket and a server of files kept in memory, messages that go nowhere. The HTTP API
-// and the two models answer what the test says
+// repository, a bucket and a server of files kept in memory, messages that go nowhere. The HTTP API,
+// the two models and the program of the host answer what the test says
 test.beforeEach(async ({ env }) => {
     await env.reset();
     await env.start('SeedCoffeeShop', { input: {} });
@@ -115,6 +115,23 @@ test('the model reads an order, among the products of the shop', async ({ env })
     await expect(await env.start('TakeOrder', { input: { message: 'Two moka pots' }, user })).toFail('order.unread');
 });
 
+test('the model searches the web, and the answer names the pages it read', async ({ env }) => {
+    const user = await env.user();
+    const sources = [{ url: 'https://coffee.example/ethiopia', title: 'Coffee in Ethiopia' }];
+    env.llm().mock({
+        generate: ({ webSearch }) => {
+            expect(webSearch).toEqual({ maxUses: 3 });
+            return {
+                text: 'From October to January.', model: 'test', stopReason: 'end', citations: sources,
+                usage: { inputTokens: 1, outputTokens: 1, toolUses: { webSearch: 1, webFetch: 0, codeExecution: 0 } },
+            };
+        },
+    });
+
+    const run = await env.start('SearchTheWeb', { input: { question: 'When is the coffee harvest in Ethiopia?' }, user });
+    expect(run.output).toEqual({ answer: 'From October to January.', sources });
+});
+
 test('the process decides on what the model answers about a review', async ({ env }) => {
     const user = await env.user();
     const sort = async (unhappy: number, confidence: number) => {
@@ -179,6 +196,25 @@ test('a pass is signed by the key that is published', async ({ env }) => {
     expect((await readPass(forge(pass, { name: 'Grace' }), key)).valid).toBe(false);
 });
 
+test('a program of the host sorts the products, and its failure is told', async ({ env }) => {
+    const user = await env.user();
+    let fails = false;
+    env.command().mock({
+        run: (args, { stdin }) => {
+            expect(args).toEqual([]);
+            return fails
+                ? { exitCode: 2, stderr: 'sort: write failed\n' }
+                : { stdout: stdin!.split('\n').filter(Boolean).sort().join('\r\n') + '\r\n' };
+        },
+    });
+
+    const { output } = await env.start<{ names: string[] }>('SortProducts', { input: {}, user });
+    expect(output.names).toEqual(['Decaf beans', 'Earl Grey', 'Espresso beans', 'Green tea', 'Hand grinder', 'Moka pot']);
+
+    fails = true;
+    await expect(await env.start('SortProducts', { input: {}, user })).toFail('sorter.failed');
+});
+
 test('the connectors nobody bound are named, among all those of the manifest', async ({ env }) => {
     const declared = manifest.parameters.filter(({ type }) => type === 'connector').map(({ name }) => name);
     expect([...CONNECTOR_PARAMETERS].sort()).toEqual(declared.sort());
@@ -199,7 +235,7 @@ test('a connector nobody bound is named by the failure', async ({ env }) => {
         ['mail', 'SendWelcome', { name: 'Ada' }], ['rates', 'ConvertPrices', { currency: 'EUR' }],
         ['reader', 'TakeOrder', { message: 'A moka pot' }], ['reviews', 'SortReview', { review: 'Good' }],
         ['supplier', 'OrderSupplies', {}], ['texts', 'CoffeeReady', { phone: '+41791234567' }],
-        ['team', 'TellTeam', {}], ['passKey', 'IssuePass', {}],
+        ['team', 'TellTeam', {}], ['passKey', 'IssuePass', {}], ['sorter', 'SortProducts', {}],
     ];
 
     for (const [binding, process, input] of starts) {

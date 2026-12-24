@@ -67,8 +67,7 @@ lists every field.
 
 A service account suits a machine that no person runs, such as a CI pipeline. A service
 account with the `Admin` role on `portal` and the `*` scope is a master token: keep it for
-automation that needs everything. The conveniences that a development runtime gives the `Dev`
-role never apply to a token.
+automation that needs everything.
 
 ## Scopes
 
@@ -98,7 +97,7 @@ The `tenant` areas are:
 | `usertasks` | User tasks |
 | `webhooks` | The webhooks of other users |
 | `integrations` | The runtime's parameters and connectors, connector events, subscriptions |
-| `admin` | Monitoring, signals, renderings, hosted files, credits, metering, monetization, the audit trail, the license, the configuration, the package stores' settings, the assistant and the MCP endpoint |
+| `admin` | Monitoring, signals, stored files, hosted files, credits, metering, monetization, the audit trail, the license, the configuration, the package stores' settings, the assistant and the MCP endpoint |
 
 The portal's presets add the usual scopes for a project you pick: **Read all data**
 (`table:*@<project>:read` and `document:*@<project>:read`), **Start any process**
@@ -128,6 +127,7 @@ bound to a user, and `'serviceAccount'` for a service account, whose `id` is the
 | `401` | The token is unknown or expired | `Unknown API token`, `API token expired` |
 | `403` | No scope covers the request (`out-of-scope`) | `The API token has no scope covering process:SubmitExpense@expenses:start` |
 | `403` | A scope covers it, but the identity is refused (`policy-denied`) | Depends on the rule: a role, an access policy, the `auth` of a process |
+| `403` | The token is bound to a suspended user (`user-suspended`) | `Your account is suspended`, followed by the reason when there is one |
 | `429` | The rate limit of the scope is used up (`rate-limited`). `Retry-After` gives the seconds to wait | `The rate limit for this request has been exceeded, try again later` |
 | `402` | The credit account cannot pay the cost (`credits-exhausted`) | `The API token has insufficient credit for this request, cost: 1, current credit: 0` |
 

@@ -20,12 +20,13 @@ write a policy, and how to limit users to the rows granted to them.
 | Another project's processes | The `system` audience of the policy, by project name |
 | A person in the portal | The policy, with the roles the person holds on your project. The roles a person holds on the portal itself grant nothing on your data |
 
-A table or a store without a policy is read and written by your processes only.
-
-> [!NOTE]
-> On a development runtime, a signed-in user who holds your project's `Dev` role reads and
-> writes all its tables and stores, whatever the policies say. In production, `Dev` counts like
-> any other role.
+A table or a store without a policy is read and written by your processes only. This holds on
+a development runtime too: no role reads past the policies. The one exception is the
+developer's own reading on a development runtime: an Admin sees every record in the portal's
+Data explorer, and so do `cn project data`, `cn project query` and a coding agent reading
+through the runtime's MCP endpoint with the Admin's token. Your apps, as anyone uses them
+there, get what the policies grant, and so does the portal's assistant. See
+[Data](../../portal/data.md).
 
 ## Write a policy
 

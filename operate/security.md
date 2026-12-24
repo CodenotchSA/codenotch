@@ -65,8 +65,9 @@ openssl rand -base64 32
 ## The session signing certificate
 
 The runtime signs the session tokens of signed-in people. With a certificate, sessions
-survive restarts and every replica accepts the tokens of the others. Without one, the runtime
-generates a key at each start.
+survive restarts and every replica accepts the tokens of the others. Without one, which only a
+development runtime allows, the runtime generates a key at its first start and keeps it in its
+`data` folder.
 
 `JWT_CERTIFICATE_PATH` names the certificate file: a `.pfx` or `.p12` file, with its password in
 `JWT_CERTIFICATE_PASSWORD`, or a `.pem` file holding the certificate and its private key. The

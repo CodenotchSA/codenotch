@@ -118,8 +118,8 @@ the `auth` that says which people may start it, and a `run` function. See
 **Project.** What you build: a folder of TypeScript sources with a `manifest.json`, which the
 runtime deploys as one package.
 
-**Rendering.** A document a process produced from a template. PDFs are stored on the runtime;
-emails are sent, not stored. See [Render emails and PDFs](../build/renderings.md).
+**Rendering.** A document a process produced from a template. PDFs are stored on the runtime, as
+stored files; emails are sent, not stored. See [Render emails and PDFs](../build/renderings.md).
 
 **Replay.** What the runtime does to resume a run: it executes the run's code again from the
 top and hands back the recorded result of each step it already took.
@@ -132,8 +132,12 @@ portal's License page and the health probes, and refuses everything else with `5
 [License](../operate/license.md#without-a-license-restricted-mode).
 
 **Role.** A name a project declares, such as `Manager`, that an administrator gives to
-users. Processes, apps and tables can require one. The portal has roles of its own, **Admin**,
-**Dev** and **Manager**, which act on the runtime and give nothing on a project.
+users. Processes, apps and tables can require one. The portal has roles of its own, **Admin**
+and **Manager**, which act on the runtime and give nothing on a project.
+
+**Room.** Where the pages of an app and the processes of its project exchange live messages. A
+project declares types of rooms, and a process decides who joins. See [Exchange live messages in
+a room](../build/apps/rooms.md).
 
 **Row-level security (`rls`).** An access level that limits a caller to the rows granted to
 them.
@@ -157,6 +161,10 @@ roles an administrator gives it.
 **Signal.** A named message a process broadcasts with `ctx.sendSignal`, which can start
 processes, wake waiting runs and be streamed to apps. See [Wait, signal and
 combine](../build/processes/waits-and-signals.md).
+
+**Stored file.** A file the runtime keeps for a project: a PDF a process rendered, or a file a
+caller uploaded to a route. A process holds it as a `StoredFile`, a reference, never as its
+bytes. See [Receive files](../build/project-api/uploads.md).
 
 **Subscription.** A customer's recurring term on a plan, which the runtime moves through
 renewal, grace and expiry. See [Subscriptions](../build/monetization/subscriptions.md).

@@ -99,7 +99,7 @@ bind their parameters to, with `cn project params set <name> --ref <entry>`. See
 
 | Command | What it does | Main options |
 | --- | --- | --- |
-| `cn runtime token` | Prints a token for the API of the local runtime: the CLI's own session token, valid for an hour | `--json` |
+| `cn runtime token` | Prints a token for the API of the local runtime: the CLI's own session token, valid for four hours | `--json` |
 | `cn runtime token --pat` | Creates an [API token](../platform-api/api-tokens.md) that acts as the administrator, and prints its secret once | `--name <name>`; `--expires <date>`; `--scope <kind:target:actions>`, repeatable, default `*`; `--projects <list>`; `--json` |
 | `cn runtime tokens` | Lists the API tokens. Same as `cn runtime tokens list` | `--user <id>`, `-n <n>`, `--json` |
 | `cn runtime tokens show`, `update`, `rotate`, `revoke`, `usage` `<id>` | Shows a token; changes its name, scopes or expiry; gives it a new secret; revokes it; lists what it was used for | `update`: `--name`, `--expires`, `--no-expires`, `--scope`, `--projects`. `revoke`: `-y` |
@@ -141,6 +141,7 @@ Aborted: 'C:/Program Files/Git/projects' is a Windows path, not an endpoint: Git
 | `cn runtime files` | The files the runtime serves at a route of its own, such as `robots.txt`: `list` (default), `get <route>`, `put <route> <content>`, `delete <route>` | `put`: `--text`, `--type <content-type>` |
 | `cn runtime config` | The configuration of the runtime as one JSON document: `export` (default), `sections`, `import <file>`. Secrets are never exported | `export`: `--section <key>`, `-o <file>`. `import`: `-y` |
 | `cn runtime assistant` | The LLM connector the portal's assistant answers with: `show` (default), `set <connector>`, `off` | |
+| `cn runtime search` | The search by meaning: `show` (default) what makes the vectors, the model and the projects whose vectors another model made; `rebuild <project>` lays a project's vectors again for the current model, made anew in the background | `--json` |
 
 ## Monetization
 

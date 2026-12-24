@@ -74,6 +74,11 @@ answered: the JSON body or the text, the size and content type of bytes, such as
 of image/png", the rendering or the object of storage it streamed, or the stream it opened.
 The bytes themselves are never shown.
 
+**Logs**, on a runtime that keeps its telemetry, lists the lines the run logged, with
+`ctx.log` or from the runtime, and refreshes while the run goes on. A line with an error
+unfolds its **Stack trace**. See [Read the logs and metrics in the
+portal](../operate/telemetry.md#read-the-logs-and-metrics-in-the-portal).
+
 **Download the journal** saves the journal as a JSON file, to attach to a support request.
 **Stop** appears while a run is **Running** or **Waiting**, not while it is **Halted**. It
 stops the run: its compensations run, and what it did so far stays in the journal.

@@ -35,8 +35,8 @@ Codenotch mark, of sizes `any`. Complete the section in the app's manifest,
 ```
 
 The `pwa` section is the app's [web app
-manifest](https://developer.mozilla.org/en-US/docs/Web/Manifest): the runtime serves it to the
-browser as you write it. The keys you need most:
+manifest](https://developer.mozilla.org/en-US/docs/Web/Manifest): the build writes it into the
+app, and the runtime serves it to the browser. The keys you need most:
 
 | Key | What it is |
 | --- | --- |
@@ -50,9 +50,10 @@ browser as you write it. The keys you need most:
 
 Every key the section accepts is in the [manifest reference](../../reference/manifest.md#pwa).
 
-- **Write `name` and `start_url` yourself.** The runtime adds nothing to what you write.
-  Without `name` or `short_name`, browsers do not offer to install the app; without
-  `start_url`, the installed app opens on the page where it was installed.
+- **A key you leave out gets a default from the build**: `name` and `short_name` are the app's
+  `displayName`, else its name, `start_url` and `scope` are `./`, and `display` is
+  `standalone`. A `display` of `browser` opens the app in a normal tab, and Chrome and Edge do
+  not offer to install it.
 - **Give a 192×192 and a 512×512 icon**, or one icon whose `sizes` is `any`, such as an SVG.
   Browsers offer to install an app only then.
 - **Each `src` is a file of the project**, written from the folder of the app manifest or from
@@ -79,8 +80,9 @@ sign-in installs too: only its page asks the user to sign in.
 
 ## What the build adds
 
-For an app with a `pwa` section, the build links the web manifest from the page, sets the
-page's theme color from `theme_color`, and adds a service worker, which the page registers.
+For an app with a `pwa` section, the build writes the web manifest, `manifest.webmanifest`,
+links it from the page, sets the page's theme color from `theme_color`, and adds a service
+worker, which the page registers.
 The service worker:
 
 - keeps every file of the app, its scripts, styles and images, in the browser's cache, and

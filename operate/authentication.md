@@ -126,8 +126,7 @@ CODENOTCH_ADMIN_EMAIL=ada@example.com
 ```
 
 While no user holds the portal's Admin role, a person who signs in with this email address
-gets it: the runtime gives them the Admin role, makes them an internal user, and, on a
-development runtime, gives them the Dev role too. Create the account at your provider before
+gets it: the runtime gives them the Admin role and makes them an internal user. Create the account at your provider before
 or after you start the runtime: the roles come with the first sign-in either way.
 
 Rules for this variable:

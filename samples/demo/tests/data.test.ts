@@ -1,5 +1,5 @@
 import { expect, test } from '@codenotch/sdk/testing';
-import { ACCOUNTS, ORDER_LINES, ORDERS, PRODUCTS } from '../data/coffee-shop';
+import { ACCOUNTS, ORDER_LINES, ORDERS, PRODUCTS, REGULARS } from '../data/coffee-shop';
 import { Notes } from '../documents/notes';
 
 const [ESPRESSO, DECAF] = PRODUCTS;
@@ -68,6 +68,45 @@ test('a raise changes the prices of a category, and its undo puts them back', as
     expect(await env.table('products').rows()).toContainMatch({ Name: 'Espresso beans', Price: 14.5 });
 });
 
+test('a field is added to the regulars while the app runs, and its values are written, read and sorted by', async ({ env }) => {
+    const [ada, grace] = REGULARS;
+    type Read = { fields: { name: string; type: string }[]; regulars: { name: string; custom: Record<string, unknown> }[] };
+
+    await expect(await env.start('AddField', { input: { name: 'Visits', type: 'number' } })).toSucceed();
+    await expect(await env.start('SetField', { input: { id: ada.Id, name: 'Visits', value: '3' } })).toSucceed();
+    await expect(await env.start('SetField', { input: { id: grace.Id, name: 'Visits', value: '12' } })).toSucceed();
+
+    const { fields, regulars } = (await env.start<Read>('ReadRegulars', { input: { sortBy: 'Visits' } })).output;
+    expect(fields).toEqual([{ name: 'Visits', type: 'number', label: null }]);
+    // The most visits first, as numbers; a regular without a value has none in custom
+    expect(regulars.filter(({ custom }) => 'Visits' in custom)).toEqual([
+        { id: grace.Id, name: 'Grace', custom: { Visits: 12 } },
+        { id: ada.Id, name: 'Ada', custom: { Visits: 3 } },
+    ]);
+    expect(regulars).toContainMatch({ name: 'Alan', custom: {} });
+
+    // A value the type of the field does not read is refused, and nothing is written
+    await expect(await env.start('SetField', { input: { id: ada.Id, name: 'Visits', value: 'often' } })).toFail('datastore.writeRejected');
+});
+
+test('a field is removed with its values, and put back with them', async ({ env }) => {
+    const [ada] = REGULARS;
+    type Read = { fields: { name: string }[]; regulars: { name: string; custom: Record<string, unknown> }[] };
+
+    await expect(await env.start('AddField', { input: { name: 'Favourite', type: 'text' } })).toSucceed();
+    await expect(await env.start('SetField', { input: { id: ada.Id, name: 'Favourite', value: 'Espresso' } })).toSucceed();
+
+    const removed = await env.start<{ transactionId: string }>('RemoveField', { input: { name: 'Favourite' } });
+    const without = (await env.start<Read>('ReadRegulars', { input: {} })).output;
+    expect(without.fields).toEqual([]);
+    expect(without.regulars).toContainMatch({ name: 'Ada', custom: {} });
+
+    await expect(await env.start('RestoreField', { input: { transactionId: removed.output.transactionId } })).toSucceed();
+    const back = (await env.start<Read>('ReadRegulars', { input: {} })).output;
+    expect(back.fields).toEqual([{ name: 'Favourite', type: 'text', label: null }]);
+    expect(back.regulars).toContainMatch({ name: 'Ada', custom: { Favourite: 'Espresso' } });
+});
+
 test('an item is checked inside the note, and a note that breaks the shape is refused', async ({ env }) => {
     await expect(await env.start('CheckItem', { input: { id: 'opening', item: 1, done: true } })).toSucceed();
     expect((await env.doc(Notes).get('opening'))?.Checklist?.map(({ Done }) => Done)).toEqual([true, true, false]);
@@ -96,13 +135,6 @@ test('the last piece is sold once', async ({ env }) => {
 
     // The delivery it caused, over before the next test writes the product
     await env.advance('PT3S');
-});
-
-test('the changes of the products are streamed', async ({ env }) => {
-    const run = await env.start('ProductChanges', { input: {} });
-
-    expect(await run.state()).toBe('SUCCESS');
-    expect(run.response).toMatchObject({ status: 200 });
 });
 
 test('the help pages are found by their words, and the passage marks them', async ({ env }) => {

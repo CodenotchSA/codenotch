@@ -1,6 +1,6 @@
 import { expect, expectResult, test } from './fixtures';
 
-// The chapter Data: typed queries, relations, totals, transactions, bulk writes, documents,
+// The chapter Data: typed queries, relations, totals, transactions, bulk writes, fields added by users, documents,
 // reactions to a change, search by words, access rights, OData, export.
 
 /** The amount of a text such as '1250.00'. */
@@ -38,11 +38,17 @@ test('the totals keep the categories that sold enough', async ({ open }) => {
     await expectResult(demo, demo.getByRole('table'));
     await expect(demo.getByRole('columnheader')).toHaveText(['Category', 'Units', 'Revenue']);
 
+    // The rows of the choice before stay until the answer comes: wait for the ones that sold less to go
+    const soldLess = async (least: number) =>
+        (await demo.locator('tbody tr td:nth-child(2)').allInnerTexts()).filter(units => Number(units) < least);
+
+    // The orders written at install alone sell 3 units of coffee
     await demo.getByRole('combobox').selectOption('3');
-    await expect(demo.getByRole('table').or(demo.getByText('No category sold that many.'))).toBeVisible();
-    for (const units of await demo.locator('tbody tr td:nth-child(2)').allInnerTexts()) {
-        expect(Number(units)).toBeGreaterThanOrEqual(3);
-    }
+    await expect.poll(() => soldLess(3)).toEqual([]);
+    await expect(demo.getByRole('cell', { name: 'Coffee' })).toBeVisible();
+
+    await demo.getByRole('combobox').selectOption('10');
+    await expect.poll(() => soldLess(10)).toEqual([]);
 });
 
 test('a transfer moves 50, and one to a closed account moves nothing', async ({ open }) => {
@@ -63,6 +69,30 @@ test('a transfer moves 50, and one to a closed account moves nothing', async ({ 
     await demo.getByRole('button', { name: 'Ada sends 50 to a closed account' }).click();
     await expect(demo.getByText(/^4\d\d$/)).toBeVisible();
     await expect(ada).toHaveText(String(adaBefore.toFixed(2)));
+});
+
+test('a field is added to the regulars, and a value noted for one of them is read back', async ({ open }) => {
+    const demo = await open('custom-fields');
+    await expect(demo.getByRole('cell', { name: 'Ada', exact: true })).toBeVisible();
+
+    // A column stays once added: a run after the first finds the field there
+    const field = demo.getByRole('textbox', { name: 'Field name' });
+    if (await demo.getByRole('columnheader', { name: 'Favourite (text)' }).count() === 0) {
+        await field.fill('Favourite');
+        await demo.getByRole('button', { name: 'Add the field' }).click();
+    }
+    await expect(demo.getByRole('columnheader', { name: 'Favourite (text)' })).toBeVisible();
+
+    const drink = `Flat white ${Date.now()}`;
+    const favourite = demo.getByRole('textbox', { name: 'Favourite of Ada' });
+    await favourite.fill(drink);
+    await field.focus();
+    await expect.poll(() => demo.getByRole('textbox', { name: 'Favourite of Ada' }).inputValue()).toBe(drink);
+
+    // Sorted by the field, the regular that holds a value comes before those that hold none
+    await demo.getByRole('combobox', { name: 'Sort by' }).selectOption('Favourite');
+    await expect(demo.locator('tbody tr').first()).toContainText('Ada');
+    expect(await demo.getByRole('alert').allInnerTexts()).toEqual([]);
 });
 
 test('the prices of a category are raised in one write, and the write is undone', async ({ open }) => {
@@ -144,14 +174,14 @@ test.describe('read by a visitor', () => {
 test.describe('read by the staff', () => {
     test.use({ signedIn: true });
 
-    // On a development host the internal user is a Dev of the project, who reads every table of it
-    test('a Dev reads every table on a development host, and the page says why', async ({ open }) => {
+    // The internal user of a development host holds the project's Admin role, nothing more
+    test('the staff reads the tables open to it, not the one only processes read', async ({ open }) => {
         const demo = await open('access-rights');
-        await expect(demo.getByText(/You are signed in as .*, with the roles: .*Dev/)).toBeVisible();
-        await expect(demo.getByRole('note')).toContainText('you read every table of it, whatever its policy says');
+        await expect(demo.getByText(/You are signed in as .*, with the roles: .*Admin/)).toBeVisible();
+        await expect(demo.getByRole('note')).toHaveCount(0);
         await expect(demo.getByRole('row', { name: /products/ })).toContainText(/\d+ rows/);
         await expect(demo.getByRole('row', { name: /suppliers/ })).toContainText(/\d+ rows/);
-        await expect(demo.getByRole('row', { name: /accounts/ })).toContainText(/\d+ rows/);
+        await expect(demo.getByRole('row', { name: /accounts/ })).toContainText('Refused');
     });
 });
 

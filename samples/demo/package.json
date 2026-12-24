@@ -9,8 +9,8 @@
         "test:playwright": "playwright test"
     },
     "devDependencies": {
-        "@codenotch/process": "1.2.4",
-        "@codenotch/sdk": "1.2.4",
+        "@codenotch/process": "1.2.5",
+        "@codenotch/sdk": "1.2.5",
         "@playwright/test": "^1.63.0",
         "@tailwindcss/vite": "^4.1.0",
         "@types/node": "^20.19.34",
@@ -23,8 +23,8 @@
         "vitest": "~4.0.18"
     },
     "dependencies": {
-        "@codenotch/orm": "1.2.4",
-        "@codenotch/react": "1.2.4",
+        "@codenotch/orm": "1.2.5",
+        "@codenotch/react": "1.2.5",
         "react": "^19.2.8",
         "react-dom": "^19.2.8",
         "uqr": "^0.1.3"

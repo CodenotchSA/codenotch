@@ -40,6 +40,12 @@ export const SUPPLIERS = [
     { Id: id(5, 2), Name: 'Northwind Teas', Discount: 8 },
 ];
 
+export const REGULARS = [
+    { Id: id(8, 1), Name: 'Ada' },
+    { Id: id(8, 2), Name: 'Grace' },
+    { Id: id(8, 3), Name: 'Alan' },
+];
+
 export const ARTICLES = [
     {
         Id: id(6, 1),

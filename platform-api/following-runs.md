@@ -33,8 +33,7 @@ curl -X POST https://<your-runtime>/expenses/processes/ApproveExpenses/instances
 starts, with its id and its instance token, which the `codenotch-instance-token` response
 header carries too. The `auth` of the process and the scopes of the token apply as on a
 route: `401` without valid credentials, `403` for a caller the process refuses. A process
-without `auth` is started by no person: the endpoint refuses every caller, except, on a
-development runtime, an internal user with the project's `Dev` role. The runtime answers
+without `auth` is started by no person: the endpoint refuses every caller. The runtime answers
 `404` when the project has no deployed process with this id, or when its `trigger` does not
 list `call()`:
 
@@ -49,6 +48,22 @@ see [When the runtime is overloaded](../operate/security.md#when-the-runtime-is-
 
 An ephemeral process runs at once: the answer is `200` with the final state, in the shape of
 the read below, and no instance token.
+
+### Start a run with files
+
+When the input of the process declares files, a `StoredFile` property, send the start as
+`multipart/form-data`: the input in a part named `input`, as a JSON object, and each file in a
+part named after its input key.
+
+```bash
+curl -X POST https://<your-runtime>/expenses/processes/AttachReceipt/instances \
+  -H "Authorization: Bearer <api-token>" \
+  -F 'input={"id":"42"};type=application/json' \
+  -F receipt=@receipt.jpg
+```
+
+A file key filled with JSON instead of a file is refused with `400`, and files over the limit
+of the runtime with `413`. See [Receive files](../build/project-api/uploads.md).
 
 ## Read the state of a run
 
@@ -174,7 +189,7 @@ the local runtime, set `runtimeUrl` to `http://127.0.0.1:5005`, call
 
 On your machine, `cn runtime token --pat --scope 'process:*@expenses:start'` creates an API
 token that acts as the local administrator, `admin@example.com`, who holds only the project's
-`Admin` and `Dev` roles. Give them `Manager` first, from the project's folder, or the start
+`Admin` role. Give them `Manager` first, from the project's folder, or the start
 answers `403`:
 
 ```bash

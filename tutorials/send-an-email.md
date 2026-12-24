@@ -259,7 +259,7 @@ portal, on the **Connectors** page and on the project's page.
 3. Open `http://localhost:1080`: the email `Your expense was approved` is there, with the
    receipt `expense-<id>.pdf` attached.
 
-The portal's **Renderings** page lists every stored PDF; `cn project renderings` does the
+The portal's **Files** page lists every stored PDF; `cn project renderings` does the
 same in the terminal.
 
 ## What you did

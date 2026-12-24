@@ -62,7 +62,7 @@ and each call acts with the rights of the token that makes it.
 | `invoke_api`, `send_signal` | Run a process: call a route of a project, or send the signal a process waits for |
 | `list_instances`, `instance_history` | The runs, and the record of every step of a run: what it did, for certain |
 | `list_signals`, `monitoring_summary` | The signals sent and delivered, and the health counters |
-| `query_datasource` | A CNQL query over a project's tables, to check what a run wrote |
+| `query_datasource` | A CNQL query over a project's tables, to check what a run wrote. With an Admin's token on a development runtime, it reads every row, whatever the access policies grant |
 | `list_user_tasks`, `get_user_task`, `create_user_task`, `complete_user_task`, `cancel_user_task`, `reassign_user_task` | User tasks: the open ones, a task's form, creating, completing, cancelling and reassigning one |
 | `list_api_tokens`, `get_api_token`, `create_api_token`, `update_api_token`, `rotate_api_token`, `delete_api_token` | API tokens and their scopes. A new secret is shown once |
 | `list_tenant_parameters`, `get_tenant_parameter`, `set_tenant_parameter`, `set_connector`, `list_connector_providers`, `test_connector` | The runtime's parameters, secrets and connectors, and their tests. `set_connector` creates or replaces a connector entry; it takes no credential, only the names of secret parameters that hold them |
@@ -85,10 +85,8 @@ with `cn`.
 
 - On your machine, the agent deploys and tests with `cn project refresh` and
   `cn project test`, then inspects with the tools.
-- `deploy_project` takes a package as a zip, or a git repository, which the runtime then
-  compiles: `git` and the `cn` CLI must be installed on the runtime's machine for that. A
-  development runtime also takes a compiled project folder on its own machine, such as the one
-  `cn project compile -o <folder>` writes.
+- `deploy_project` takes a package as a zip. A development runtime also takes a compiled
+  project folder on its own machine, such as the one `cn project compile -o <folder>` writes.
 - `deploy_project` never replaces another project: a name that another project holds is
   refused.
 

@@ -25,7 +25,7 @@ test('the invoice of an order is printed, kept, and answered', async ({ env }) =
         total: '61.00',
     });
 
-    expect(run.response).toMatchObject({ status: 200, rendering: { filename: `invoice-${ORDERS[0].Id}.pdf` } });
+    expect(run.response).toMatchObject({ status: 200, file: { filename: `invoice-${ORDERS[0].Id}.pdf` } });
 });
 
 test('an order nobody placed has no invoice', async ({ env }) => {

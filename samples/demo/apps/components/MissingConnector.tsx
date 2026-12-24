@@ -26,6 +26,7 @@ const NEEDS: Record<ConnectorParameter, Need> = {
     supplier: { kind: 'File transfer', what: <>the address of an SFTP server and how to sign in</> },
     texts: { kind: 'SMS', what: <>an account at Twilio</> },
     team: { kind: 'Chat', what: <>a channel of Slack, Microsoft Teams or Telegram</> },
+    sorter: { kind: 'Command', what: <>the full path of a program that prints the lines it reads, in order: {code('/usr/bin/sort')}, or {code('C:\\Windows\\System32\\sort.exe')} on Windows</> },
     crm: { kind: 'Database', what: <>a database that has the tables of {code('external/crm.db-schema.xml')}</> },
 };
 

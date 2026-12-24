@@ -13,7 +13,8 @@ see and what to do. Search it for the message in front of you.
 | The runtime's console | `cn runtime logs -f` |
 | What a deployment would refuse, before deploying | `cn validate` |
 
-In the portal, **Monitoring** shows every run with its timeline. Set `CODENOTCH_DEBUG=1` to
+In the portal, **Monitoring** shows every run with its timeline, and on a development runtime
+**Telemetry** shows the runtime's recent logs. Set `CODENOTCH_DEBUG=1` to
 make the CLI print the technical details of its errors.
 
 ## Installing
@@ -134,6 +135,19 @@ The same code in the log of a runtime that does not start, under
 `the schema change of 'portal' is refused` or `the schema change of 'orleans' is refused`,
 means that the runtime's own tables were changed by hand. Undo the changes listed in the same
 way, then start the runtime again.
+
+**A deployment warns that a property is not recognized.**
+
+```text
+Tickets [Title, Status]: IsSecret is not a recognized property, it is ignored
+```
+
+The deployment succeeded. The package describes the tables with a property this runtime does
+not know, here `IsSecret` on the `Title` and `Status` columns of the `Tickets` table, and the
+runtime installed the tables without it. This happens when another version of the Codenotch
+CLI compiled the package. Bring the CLI and the runtime to the same version, as in [Keep your
+tools up to date](../get-started/install.md#keep-your-tools-up-to-date), then compile and
+deploy the project again.
 
 ## Writing processes
 

@@ -1,6 +1,6 @@
 # Manage users from a process
 
-A process can read the users of the tenant, create them, invite them, and give them roles:
+A process can read the users of the tenant, create them, invite them, suspend them, and give them roles:
 for a team page, a self-service sign-up, or an onboarding flow. This page shows `ctx.users`
 and `ctx.permissions`, the permissions they need, and how to send an invitation.
 
@@ -17,7 +17,7 @@ and `ctx.permissions`, the permissions they need, and how to send an invitation.
 | Permission | What it allows |
 | --- | --- |
 | `users.read` | Read every user of the tenant, internal or external |
-| `users.write` | Create and change users, including whether they are internal or external, and invite them. Never their roles |
+| `users.write` | Create, change and suspend users, including whether they are internal or external, and invite them. Never their roles |
 | `users.delete` | Delete a user |
 | `roles.projects` | Give a user roles on another project |
 | `roles.portal` | Give a user roles on the portal, `Admin` included |
@@ -78,8 +78,9 @@ by default. The person gets an account in one of two ways:
   way.
 - You invite them, as above.
 
-A user tells where they stand: `hasAccount` is `true` once they signed in, and `invited` is
-`true` while an invitation waits for them.
+A user tells where they stand: `hasAccount` is `true` once they signed in, `invited` is
+`true` while an invitation waits for them, and `suspended` is `{ reason }` while they are
+suspended, `null` otherwise.
 
 ## Send an invitation
 
@@ -96,6 +97,35 @@ project.
 - A user who already has an account cannot be invited: the call fails with `users.conflict`.
 - The link is part of the run's journal, like every result a process receives.
 
+## Suspend a user
+
+`ctx.users.suspend(id, { reason })` blocks a user without deleting them, and answers the user.
+They keep their account and their roles and stay signed in, but everything that needs a
+signed-in user refuses them, with the reason: the portal, the apps and routes that are not
+public, their API tokens. Public pages and routes still open to them, as to a visitor.
+`ctx.users.unsuspend(id)` lifts the suspension.
+
+```ts
+// processes/suspend-customer.process.ts
+import { api, process, type TenantUser } from '@codenotch/process';
+
+export const suspendCustomer = process({
+    id: 'SuspendCustomer',
+    description: 'Suspends a customer whose invoice is overdue',
+    auth: { scope: 'internal', roles: ['Manager'] },
+    trigger: api.post('/customers/suspend'),
+    run: async (ctx, input: { id: string }): Promise<TenantUser> => {
+        return ctx.users.suspend(input.id, { reason: 'Your invoice is overdue. Contact billing@example.com.' });
+    },
+});
+```
+
+- The reason is optional, 500 characters at most. The user sees it.
+- Suspending a suspended user replaces the reason.
+- A user who holds the `Admin` role on the portal is never suspended: the call fails with
+  `users.conflict`.
+- `suspend` and `unsuspend` reach the same users as `update`.
+
 ## Every call
 
 | Call | What it does | Needs |
@@ -105,6 +135,7 @@ project.
 | `create(user)` | Creates a user: `email`, `firstname`, `lastname`, `phone`, `language` (`'en'` by default), `internal`, `roles` | `users.write` |
 | `update(id, changes)` | Changes the members it names. An empty text clears one | `users.write` |
 | `invite(id, { expiresInDays, redirectUrl })` | Issues an invitation | `users.write` |
+| `suspend(id, { reason })`, `unsuspend(id)` | Suspends the user, or lifts the suspension, and answers the user | `users.write` |
 | `delete(id)` | Deletes the user with their roles | `users.delete` |
 | `getRoles(id)`, `setRoles(id, roles)` | Read or replace the roles the user holds on your project | Nothing |
 | `getRoles(id, { project })` | The roles on another project, or on the portal with `'portal'` | `users.read`, or the permission that gives roles there |
@@ -112,9 +143,11 @@ project.
 
 Rules to know:
 
+- `project` is the name of a project, or `'portal'`. Any other name fails with
+  `users.invalid`.
 - `setRoles` replaces every role the user holds on the project. To add one, read the roles
   with `getRoles` first.
-- `update` and `invite` reach only the users whose roles your project could give. A user who
+- `update`, `invite`, `suspend` and `unsuspend` reach only the users whose roles your project could give. A user who
   holds a role on another project also takes `roles.projects`, and a user who holds a portal
   role `roles.portal`.
 - The names, email, phone and language of a user who has an account come from the identity
@@ -151,8 +184,8 @@ The other codes of `ctx.users`:
 
 | Code | When |
 | --- | --- |
-| `users.invalid` | An email or a phone number that is not one, or a missing argument |
-| `users.conflict` | The email belongs to another user, the change touches a field the user's account owns, or the user to invite already has an account |
+| `users.invalid` | An email or a phone number that is not one, a reason longer than 500 characters, or a missing argument |
+| `users.conflict` | The email belongs to another user, the change touches a field the user's account owns, the user to invite already has an account, or the user to suspend holds the `Admin` role on the portal |
 | `users.notFound` | No user has this id |
 | `users.unavailable` | The runtime cannot invite: it has no public address to build the link on |
 

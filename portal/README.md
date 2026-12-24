@@ -39,10 +39,9 @@ The portal is for the internal users of your organisation. Every internal user l
 
 | User | What they see |
 | --- | --- |
-| An internal user with the **Admin** role | Every page of the portal |
+| An internal user with the **Admin** role | Every page of the portal, and **Dev tools**, under **Development**, on a development runtime |
 | An internal user with the **Manager** role | **Home**, **Tasks**, **Users** and **My API tokens** |
 | Any other internal user | **Home**, **Tasks** and **My API tokens** |
-| An internal user with the **Dev** role, on a development runtime | Also **Dev tools**, under **Development** |
 | An external user | No portal. The page says: "This portal is for internal users. If you received a task link, open it exactly as it was sent to you." |
 | Anyone with a task's share link | That one task, without signing in |
 
@@ -53,8 +52,7 @@ a project's data and processes depends on the roles they hold on that project. T
 role manages the users and their roles on projects. See [Users, roles and
 invitations](users.md).
 
-The portal roles **Admin** and **Dev** are not the roles `Admin` and `Dev` that every project
-gets when it compiles: a portal role opens pages of the portal, a project role opens what the
+The portal role **Admin** is not the role `Admin` that every project gets when it compiles: a portal role opens pages of the portal, a project role opens what the
 project's processes, apps and tables allow, and neither gives the other.
 
 ## The sidebar
@@ -64,8 +62,8 @@ The sidebar lists the pages in sections. An administrator sees all of them:
 | Section | Pages | Guide |
 | --- | --- | --- |
 | (top) | **Home**, **Tasks**, **Projects** | This page, [Work on tasks](tasks.md), [Install and manage projects](projects.md) |
-| **Observe** | **Overview**, **Monitoring**, **Audit trail**, **System** | This page, [Monitor process runs](monitoring.md), [Audit trail](audit-trail.md), [System and configuration](configuration.md) |
-| **Data** | **Data explorer**, **Renderings** | [Data explorer and renderings](data.md) |
+| **Observe** | **Overview**, **Monitoring**, **Telemetry** when the runtime keeps its telemetry, **Audit trail**, **System** | This page, [Monitor process runs](monitoring.md), [Logs, metrics and traces](../operate/telemetry.md#read-the-logs-and-metrics-in-the-portal), [Audit trail](audit-trail.md), [System and configuration](configuration.md) |
+| **Data** | **Data explorer**, **Files** | [Data explorer and files](data.md) |
 | **Access** | **Users**, **API tokens** | [Users, roles and invitations](users.md), [API tokens](api-tokens.md) |
 | **Integrations** | **Connectors**, **Webhooks** | [Connectors, parameters and hosted files](connectors.md), [Webhooks](webhooks.md) |
 | [**Tenant**](../appendix/glossary.md#tenant) | **Monetization**, **Configuration** | [Monetization](monetization.md), [System and configuration](configuration.md) |
@@ -121,11 +119,14 @@ administrator sees the apps that their roles on the projects open, like anyone e
   user, the same in every browser.
 - The apps of **Apps** show as tiles until you pin one. From then on the pinned apps are the
   tiles, and the others are lines.
-- **Search apps** keeps the apps whose name or page title contains what you type, ignoring
-  case and accents.
-- Each app shows its name and, under it, the title of its project. An app whose manifest has a
-  description carries an info mark: the description shows while the pointer rests on it. Its
-  icon is the one its page links, or its initials.
+- **Search apps** keeps the apps whose name, page title or project contains what you type,
+  ignoring case and accents.
+- Each app shows its name and, under it, the name of its project. The app a project's address
+  opens is called by the project's name, unless its manifest gives it a `displayName`, and shows
+  the project's uri under it. When two projects show the same name, their uri follows it, as in
+  `Support · /support-eu`.
+- An app whose manifest has a description carries an info mark: the description shows while the
+  pointer rests on it. Its icon is the one its page links, or its initials.
 - An app is listed while its project is installed and ready. Click it to open it in a new tab.
 
 **Waiting for you**, when tasks wait for you, lists the five latest, with their project, their
@@ -163,8 +164,7 @@ administrators.
 
 ## The Development section
 
-On a development runtime, a user with the portal **Dev** role finds **Dev tools** under
-**Development**. Its resets put the runtime back to a clean state. Each one asks for
+On a development runtime, a portal Admin finds **Dev tools** under **Development**. Its resets put the runtime back to a clean state. Each one asks for
 confirmation and cannot be undone:
 
 | Reset | What it does |

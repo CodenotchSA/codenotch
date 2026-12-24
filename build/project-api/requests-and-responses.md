@@ -60,7 +60,7 @@ To send something else, give one of these forms:
 | --- | --- |
 | `{ text, contentType? }` | Text, as `text/plain; charset=utf-8` unless `contentType` names another type, such as `text/csv` or `text/html; charset=utf-8` |
 | `{ bytes, contentType? }` | The bytes of a `Uint8Array`, up to 1 MB, as `application/octet-stream` unless `contentType` names another type. A `Uint8Array` alone is the same answer, with its type in the `Content-Type` header |
-| `{ rendering }` | A PDF the project rendered and stored, streamed from storage. See [Render emails and PDFs](../renderings.md#serve-a-stored-pdf) |
+| `{ file }` | A file the project stored, a `StoredFile` or its `fileId`, streamed from storage: a PDF from [`ctx.render.pdf`](../renderings.md#serve-a-stored-pdf), or a file a caller [uploaded](uploads.md). An upload other than an image or a PDF is sent as an attachment to save |
 | `{ object, contentType? }` | A file of a bucket the project connects to, streamed from it: its key, or `{ key, binding }` to name the connector parameter. See [Connectors](../integrations/README.md#store-a-file-in-a-bucket) |
 | `{ json }` | JSON, for data whose keys happen to be those of a form above, such as a record whose only key is `text` |
 
@@ -69,10 +69,10 @@ To send something else, give one of these forms:
 - A body is a form only when its keys are the form's own and nothing else:
   `{ text: 'Hello', author: 'Ana' }` is JSON data.
 - The content type is the form's `contentType`, else the `Content-Type` header you pass, else
-  the form's default. A rendering or an object without either keeps the content type its
-  storage knows. A string under a `Content-Type` header that is not JSON, such as `text/csv`,
+  the form's default. A file or an object without either keeps the content type its storage
+  knows. A string under a `Content-Type` header that is not JSON, such as `text/csv`,
   is sent as text.
-- A rendering and an object never pass through your process: the runtime streams them, and the
+- A file and an object never pass through your process: the runtime streams them, and the
   run records only their id or key. Bytes are recorded with the run, which is why they stop at
   1 MB.
 
@@ -125,11 +125,11 @@ ctx.respond: a JSON body cannot answer under the content type 'text/csv'; answer
 code can catch:
 
 ```text
-the answer holds 2000000 bytes, more than the 1000000 an answer carries inline; store them and answer { object } or { rendering }, or redirect to a download URL
+the answer holds 2000000 bytes, more than the 1000000 an answer carries inline; store them and answer { object } or { file }, or redirect to a download URL
 ```
 
-Send a larger file by reference instead: a rendering, an object of a bucket, or a redirect to
-a download link, `ctx.respond(302, undefined, { Location: url })`.
+Send a larger file by reference instead: a stored file, an object of a bucket, or a redirect
+to a download link, `ctx.respond(302, undefined, { Location: url })`.
 
 ## Errors: what the caller receives
 
@@ -158,12 +158,13 @@ Some answers come before your code runs:
 | --- | --- |
 | `503` | The runtime is overloaded and refuses a share of the new runs, with `Retry-After`, from 1 to 5 seconds, and `{"error":"the host is overloaded: try again later"}`. Nothing started: send the request again once `Retry-After` has passed |
 | `429` | The route's rate limit is reached, with `Retry-After`. See [Limit the requests of a route](routes.md#limit-the-requests-of-a-route) |
-| `400` | The body is not valid JSON (`Could not parse the request body, …`), or the input does not fit the input type (`process.invalidInput`, see [Routes](routes.md#how-the-input-is-built)) |
+| `400` | The body is not valid JSON (`Could not parse the request body, …`), or the input does not fit the input type (`process.invalidInput`, see [Routes](routes.md#how-the-input-is-built)), or a `multipart/form-data` body does not fit the files the input declares (see [Receive files](uploads.md)) |
 | `401` | The route is not public and the request has no valid credentials (`Authentication required`) |
-| `403` | The caller is identified but refused (`The caller is not allowed to start this process`), or its API token has no scope covering the process |
+| `403` | The caller is identified but refused (`The caller is not allowed to start this process`), or its API token has no scope covering the process, or the caller is a suspended user (`Your account is suspended`, followed by the reason) |
 | `404` | No route matches (`no api route matches …`) |
 | `409`, `202` | The process limits concurrent runs: `409` when it skips the new one, `202` when it queues it. See [Limit concurrent runs](../processes/concurrency.md) |
-| `413` | The route keeps the raw body, and the body is larger than 1 MB |
+| `413` | The route keeps the raw body, and the body is larger than 1 MB; or the files of the request weigh more than the runtime takes, 25 MB unless `UPLOAD_MAX_MB` says otherwise (see [Receive files](uploads.md#limits-and-errors)) |
+| `415` | The body is `application/octet-stream`: send files as `multipart/form-data` (see [Receive files](uploads.md)) |
 | `402`, `429` | The API token's credits or the rate limit of its scope are used up. See [Authenticate with API tokens](../../platform-api/api-tokens.md#when-a-request-is-refused) |
 
 ## Long runs
@@ -254,6 +255,7 @@ recorded with the run, so a body above 1 MB is refused with `413`.
 
 ## Next steps
 
+- [Receive files](uploads.md): routes that take uploads.
 - [Call your API from another site](cors.md): pages on other domains.
 - [Follow a process run](../../platform-api/following-runs.md): the state and the events of a
   long run.

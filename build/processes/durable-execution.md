@@ -150,7 +150,17 @@ the portal, or with `cn project instance <id> --stop`.
 
 A run halts when its code reads something outside `ctx` and takes another path, or when a
 process declared with `versioning: 'upgrade'` meets new code that does not fit what the run
-already did. [Deploy new code to running processes](versioning.md) explains how to change the
+already did.
+
+A run is replayed when it resumes, so code that breaks the rule can run without a fault until
+the day its wait ends. A development runtime shows the fault sooner. When a run has taken
+several steps in a row, the runtime replays it once before the run waits or ends, and halts it
+if the replay takes another path or gives another result. The runtime that runs your tests does
+the same. A production runtime does not make this check: there, a run halts when it resumes.
+To turn the check off on a development runtime, set
+[`PROCESS_REPLAY_CHECK`](../../reference/configuration.md#runtime) to `false`.
+
+The steps the run took before it halted are done: an email it sent is sent. [Deploy new code to running processes](versioning.md) explains how to change the
 code of a process safely.
 
 ## What runs once, and what may run twice

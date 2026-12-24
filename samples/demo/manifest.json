@@ -11,10 +11,6 @@
   ],
   "roles": [
     {
-      "name": "Dev",
-      "description": "Role used for developers."
-    },
-    {
       "name": "Admin",
       "description": "Role used for administrators."
     }
@@ -138,6 +134,13 @@
       "kind": "signingKey",
       "required": false,
       "description": "For the Signing keys page. A private key you make with one command."
+    },
+    {
+      "name": "sorter",
+      "type": "connector",
+      "kind": "command",
+      "required": false,
+      "description": "For the Programs page. The sort program of the system does: it prints the lines it reads, in order."
     }
   ],
   "permissions": [

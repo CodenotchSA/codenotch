@@ -21,7 +21,7 @@ every signature.
 
 ## Table declaration
 
-`defineEntity({ name, properties, accessPolicy?, signals?, rls?, retention? })`:
+`defineEntity({ name, properties, accessPolicy?, signals?, rls?, retention?, extensible? })`:
 
 | Option | Value |
 | --- | --- |
@@ -31,6 +31,7 @@ every signature.
 | `signals` | `true`: every change of a row sends a change signal. Default `false` |
 | `rls` | `false`: the table keeps no per-row grants, and its policy cannot use `'rls'`. Default `true` |
 | `retention` | `{ days, from }`: a row is deleted `days` days after the date in its column `from`, a `p.date()`, `p.datetime()`, `p.createdAt()` or `p.updatedAt()` column. `days` is a whole number, 1 or more. A row whose `from` is `null` never expires. See [How long rows live](../build/data/tables.md#how-long-rows-live) |
+| `extensible` | `true`: processes add columns to the table while the app runs, and its rows carry their values under `custom`. Not on a table of an external database. Default `false`. See [Let users add columns to a table](../build/data/custom-columns.md) |
 
 A column named exactly `Count`, `calc`, `case`, `bool` or `column`, the key column of a
 `belongsTo` included, fails the compile: a query offers methods of these names on every row.
@@ -62,12 +63,13 @@ and through `read()` and `require()`. An app reads every number as text, integer
 | `.nullable()` | Every column | Accepts `null`. The type becomes `T \| null` |
 | `.primary()` | `p.uuid()` | The table's key. It must be named `Id` |
 | `.unique()` | Every column | No two rows hold the same value. `upsertBy` needs it |
+| `.index()` | Every column but `p.text()` | The database indexes the column. The key, a `.unique()` column and a `belongsTo` key column are indexed without it. See [Indexes](../build/data/tables.md#indexes) |
 | `.default(value)` | Every column but the key | The value a new row gets when its create leaves the column out. Typed by the column, never `null`: on `p.enum()`, one of its values |
 | `.defaultNow()` | `p.date()`, `p.datetime()` | The current time as the default |
 | `.defaultUuid()` | `p.uuid()` | A new UUID as the default |
 | `.maxLength(n)` | `p.string()` | At most `n` characters |
 | `.lazy()` | Every column | Left out of whole-row reads; a `select` still reads it by name |
-| `.searchable({ language?, meaning? })` | `p.string()`, `p.text()` | Searched by words with `Matches`, `Rank` and `Highlight`. `language` is the ISO 639-1 code of the words, in lower case, or `'simple'`, the words as written, the default. `meaning: true` also searches by meaning with `Near`. See [Search text by words and by meaning](../build/data/text-search.md) |
+| `.searchable({ language?, languageFrom?, meaning? })` | `p.string()`, `p.text()` | Searched by words with `Matches`, `Rank` and `Highlight`. `language` is the ISO 639-1 code of the words, in lower case, or `'simple'`, the words as written, the default. `languageFrom`, in place of `language`, names the `p.enum()` column that holds the language of each row. `meaning: true` also searches by meaning with `Near`. See [Search text by words and by meaning](../build/data/text-search.md) |
 
 A column has one default at most: a value or a function. A row created without a column that
 has a default takes the default, through `ctx.table(…).write()` as through `ctx.data`. A `null`
@@ -372,12 +374,18 @@ store.
 | `write(id, data, options?)` | Creates or merges. `options.grants`: `[{ user, access: 'r' \| 'ru' \| 'rud' }]` | Creates or merges at the top level |
 | `patch(id, ops, options?)` | `add`, `replace` or `remove` on `/Column` | Every JSON Patch operation, at any depth |
 | `delete(id, options?)` | Deletes the row; refused when it does not exist | Deletes the document |
+| `addColumn({ name, type, label?, values? })` | Adds a column to an extensible table; `type` is `text`, `number`, `date`, `datetime`, `boolean` or `enum`, an `enum` taking its `values`. Resolves with `{ name, type, label }`, and `values` for an `enum` | None |
+| `columns()` | The columns added to an extensible table, sorted by name | None |
+| `changeColumn(name, { name?, label?, type?, values? })` | Changes an added column: what is given changes, the rest stays. A new type converts every value the rows hold, or the call is refused and nothing changes. Resolves with the column as it is stored | None |
+| `dropColumn(name, options?)` | Removes an added column and its values. Resolves with `{ transactionId }`, `null` when the table had no such column; `ctx.data.rollback(transactionId)` brings the column back | None |
 | `waitChange(id?)` | Waits for the next change of the row, or of any row | The same, for documents |
 | `streamChanges(id?)` | Answers an HTTP request with a stream of changes | The same, for documents |
 
 `write`, `patch` and `delete` take `options.undoOnFailure`: `true` has the write undone if the
 run fails later. Without it, a write that succeeded stays. `read()` and `require()` of a table
-return each value as a query does: see [Column types](#column-types).
+return each value as a query does: see [Column types](#column-types). On an extensible table,
+`write` and `patch` take the values of the added columns under `custom`, and a row comes back
+with them: see [Let users add columns to a table](../build/data/custom-columns.md).
 
 ## Errors
 

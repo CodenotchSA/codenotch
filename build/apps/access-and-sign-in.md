@@ -34,7 +34,7 @@ Add an `auth` block to the app manifest. For an app only managers may open,
 
 `roles` narrows `external` and `internal`: the user must hold one of the listed roles on this
 project, and any one of them is enough. Each role must be one of the `roles` of
-`manifest.json`, or `Admin` or `Dev`, which every project has. With `public`, `roles` is not
+`manifest.json`, or `Admin`, which every project has. With `public`, `roles` is not
 checked.
 
 - **The runtime reads only `auth`.** Never write the access under `app`, as `app.scope` or
@@ -70,7 +70,11 @@ You are signed in, but your account does not have the internal scope with the ro
 Ask an administrator to grant you access, then sign in again (roles are read when you sign in).
 ```
 
-An administrator gives roles in the portal: see [Users, roles and
+- **A suspended user** stays signed in and gets an `Account suspended` page, with the reason
+  the administrator gave, on every app that is not public. A public app opens to them as to a
+  visitor.
+
+An administrator gives roles and suspends users in the portal: see [Users, roles and
 invitations](../../portal/users.md).
 
 ## The page is protected, not the data
@@ -150,7 +154,7 @@ identity providers](../../operate/authentication.md).
 The local runtime signs you in without a password. Its sign-in page offers:
 
 - **admin@example.com**, an internal user and the administrator of the runtime. When a
-  project is first installed, it gets the project's `Admin` and `Dev` roles;
+  project is first installed, it gets the project's `Admin` role;
 - **user@example.com**, an external user;
 - any other email, under **Another user, by email**. The email of an existing user signs you in
   as that user, with their roles. An email no user has creates an external user, without

@@ -100,6 +100,13 @@ test.describe('signed in', () => {
         await demo.getByRole('button', { name: 'Tell the team' }).click();
         await expectConnectorMissing(demo, 'team');
     });
+
+    test('the products are sorted by a program of the host', async ({ open }) => {
+        skipWhenBound('sorter');
+        const demo = await open('programs');
+        await demo.getByRole('button', { name: 'Sort the products' }).click();
+        await expectConnectorMissing(demo, 'sorter');
+    });
 });
 
 test('the prices of the day are shared in the bucket, listed and downloaded', async ({ open, request }) => {

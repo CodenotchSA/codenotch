@@ -1,25 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useCodenotch } from '@codenotch/react';
+import { clientDbContext } from '../../generated/db-client-context';
 import { Button, Failure } from '../components/ui';
 import { bodyOf, callApi } from '../lib/api';
 import { useProducts } from '../lib/useProducts';
 import { useWork } from '../lib/useWork';
 
 export function Changes() {
-    const cn = useCodenotch();
+    const cn = useCodenotch(clientDbContext);
     const { products, reload } = useProducts();
     const { busy, error, run } = useWork();
     const [open, setOpen] = useState(false);
 
-    // Whoever changes a product, this page or another, the products are read again
+    // Whoever changes a product, this page or another, the products are read again.
+    // No process is in between: the table lets everyone read it, so everyone may follow it
     useEffect(() => {
         const readAgain = () => { reload().catch(() => undefined); };
-        const stream = cn.follow('/products/changes', {
-            onReady: () => { setOpen(true); readAgain(); },
-            onChange: readAgain,
-            onError: () => setOpen(false),
-        });
-        return () => stream.dispose();
+        const live = cn.subscribe([cn.tables.products]);
+        live.on('ready', () => { setOpen(true); readAgain(); });
+        live.on('change', readAgain);
+        live.on('refused', () => setOpen(false));
+        return () => live.leave();
     }, [cn, reload]);
 
     const buy = (id: string) => run(async () => {

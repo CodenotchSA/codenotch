@@ -53,7 +53,7 @@ documentation, and the projects' data through queries.
 
 What it does, with your approval: create, complete, reassign or cancel user tasks; create,
 change, rotate and delete API tokens; create, change and invite users and set their roles, the
-portal's **Admin**, **Manager** and **Dev** included; set tenant parameters, connectors, project
+portal's **Admin** and **Manager** included; set tenant parameters, connectors, project
 bindings and meter caps; send signals; retry webhook deliveries; install and remove projects.
 It also tests a connector. Deleting users, erasing a project's data and arbitrary API calls stay
 out of its reach.

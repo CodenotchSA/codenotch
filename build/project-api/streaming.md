@@ -52,6 +52,10 @@ runtime: start yours with a prefix of your project, such as `expenses.`.
 
 ## Stream the changes of a record
 
+When the access policy of a table already says who may follow it, a page needs no route: see
+[Follow the changes of a table](../apps/react.md#follow-the-changes-of-a-table). Write one when
+a rule of your own decides.
+
 A table handle streams the committed changes of one record, or of every record when you give
 no id. Here an employee follows their own expense:
 

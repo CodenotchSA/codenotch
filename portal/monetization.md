@@ -67,7 +67,7 @@ runtime saw. See [Take payments](../build/monetization/payments.md).
 
 Projects count usage per user and per month, in meters: their own, such as `exports`, and the
 runtime's, such as `email.sent`, `sms.sent`, `chat.sent`, `llm.tokens.input`,
-`llm.tokens.output` and `decision.tokens.input`. See [Usage
+`llm.tokens.output`, `llm.tools.webSearch` and `decision.tokens.input`. See [Usage
 meters](../build/monetization/meters.md).
 
 **Usage** shows the totals of a month: click the previous or the current month. Each line gives

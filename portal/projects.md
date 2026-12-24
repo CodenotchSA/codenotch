@@ -16,13 +16,13 @@ its permissions, its files and the history of its deployments. This guide covers
 
 | Column | What it shows |
 | --- | --- |
-| **Project** | The title of the project, then its name and its uri, such as `expenses · /expenses`. The error of a failed deployment shows under it |
+| **Project** | The project's display name, else its title, then its name and its uri, such as `expenses · /expenses`. The error of a failed deployment shows under it |
 | **Status** | **Ready**, **Removed** or **Not deployed**, and what is in progress or failed: **Installing v1.2.0…**, **Deployment v1.2.0 failed**, **Removing…**, **Purging…** |
 | **Version** | The installed version |
 | **Last change** | When the status last changed |
 | **Apps** | The apps the project serves |
 
-With more than three projects, a filter box finds one by its title, name or uri.
+With more than three projects, a filter box finds one by its display name, title, name or uri.
 
 Removed projects have a list of their own, **Removed**, folded below the others: click it to
 unfold it. A removed project no longer runs but keeps its data, until you purge it.
@@ -43,10 +43,6 @@ Its page shows "Nothing installed yet" and two buttons:
 2. Choose where the package comes from:
    - **Upload**: drop the `.zip` file, or click to choose it. It must be the compiled package,
      with `manifest.json` at its root, up to 256 MB.
-   - **Git**: type the **Repository URL (SSH)**, such as `git@github.com:acme/expenses.git`,
-     and optionally a **Branch / Tag / Commit**, then click **Fetch**. For a private
-     repository, click **Generate SSH deploy key** first, add the key to the repository as a
-     read-only deploy key, then click **Fetch**.
    - **Package store**: with several stores, pick the **Store** to read. Each project it holds
      shows as a card: its title and description, its newest version, and how many apps,
      processes and parameters it has. Pick a version and click **Install**. **Manage stores**
@@ -57,7 +53,10 @@ Its page shows "Nothing installed yet" and two buttons:
 4. Under **Install as**, keep or change the **Name** and the **Uri**. The name never changes
    once installed: it names the project's database schema. It takes lowercase letters, digits
    and `_`, starting with a letter. The uri is where its apps and API answer, and you can
-   change it later. It takes lowercase letters, digits and `-`, starting with a letter.
+   change it later. It takes lowercase letters, digits and `-`, starting with a letter. The
+   **Display name**, optional, is what the portal shows in place of the project's title: give
+   one to tell apart two installations of the same project, such as `Expenses EU`. The page says
+   when another project is already shown under that name.
 5. Under **Parameters**, give a value to the parameters the project declares, or bind them to
    a connector. The required ones without a default block the deployment until they are bound;
    the others can wait, and a parameter left unbound takes its default. On a development
@@ -74,17 +73,16 @@ The portal goes back to **Projects**, where the project shows **Installing v1.2.
 fails, the status shows a failed deployment, such as **Deployment v1.2.0 failed**, and the
 project page lists every problem.
 
-A Git installation clones the repository and compiles the project on the runtime's machine, so
-that machine needs `git` and the `cn` CLI. Without them, the installation fails with "Git
-installation is not supported since git is not available on the machine…" or "…since codenotch
-cli is not available on the machine…".
+The runtime installs packages, never the sources of a project. For a project kept in a Git
+repository, a pipeline builds the package and installs it, or publishes it to a package store:
+see [Automate with CI](../build/ci.md).
 
 ## Update a project
 
 To install a new version, follow the same steps with the new package. When a project of the
 same identity is installed, **Install as** offers an **Instance** list:
 
-- **Update expenses (v1.0.0, /expenses)** updates that project. It keeps its name and its uri,
+- **Update expenses (v1.0.0, /expenses)** updates that project. It keeps its name, its uri and its display name,
   and **What this update changes** lists the new and removed processes, apps, roles,
   parameters and dependencies. A new required parameter shows there too: bind it before you
   click **Install**. The parameters already bound show **already bound** and keep their value,
@@ -99,8 +97,8 @@ processes](../build/processes/versioning.md).
 
 ## A project's page
 
-Click a project to open its page. The header shows its version, its source (**git** or
-**uploaded**), its status, the description of the project when its manifest has one, and the
+Click a project to open its page. The header shows its version, **uploaded** when its package
+was uploaded, its status, the description of the project when its manifest has one, and the
 line "Installed as `expenses`, served under `/expenses`". A
 failed deployment shows its errors here, and the version that keeps serving. The project's
 apps follow as cards, grouped by who may open them: click one to open the app.
@@ -141,9 +139,8 @@ shows how the run ended and its output. You start a process with your own rights
 dialog says which role it asks, such as "Failed to start: Only Manager on expenses can run this
 process."
 
-A process with no `auth` is started by no person in production. On a development runtime, the
-holders of the project's `Dev` role still run it, and the dialog says so when you are not one:
-"Failed to start: Only Dev on expenses can run this process, on a development host."
+A process with no `auth` is started by no person, on a development runtime as in production.
+The dialog says so: "Failed to start: This process declares no auth: only processes start it."
 
 ### Permissions
 
@@ -200,6 +197,18 @@ runs in progress keep the uri they started with.
 
 **Clear cache**, at the top of the page, reloads the project's files, schema and access
 policies on every node of the runtime, as a deployment does.
+
+## Rename a project
+
+The portal shows a project under its title, from its manifest, unless you give it a display
+name.
+
+1. On the project page, click **Rename** next to the uri.
+2. Type the name to show, or empty the field to show the title again.
+3. Click **Rename**.
+
+Only what the portal shows changes: the project's name, its uri and its data stay. A
+deployment keeps the display name.
 
 ## Remove or purge a project
 
